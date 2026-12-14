@@ -131,3 +131,79 @@
   .rml-why-contact { justify-self: center; margin-top: 8px; }
   .rml-why-contact .rml-wa-status { display: none; }
 }
+
+
+/* Animated My Services feature cards */
+
+#my-services .rml-animated-feature-card {
+  --feature-color: rgb(var(--brand-rgb)) !important;
+  --feature-color-light: rgb(var(--growth-rgb)) !important;
+  --feature-color-dark: rgb(var(--tint-rgb)) !important;
+  border-color: rgb(var(--line-rgb));
+  background-color: rgb(var(--surface-rgb));
+}
+
+#my-services .rml-feature-card-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .75;
+  background:
+    radial-gradient(
+      ellipse at 18% 8%,
+      rgb(var(--brand-rgb) / .13),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 88% 90%,
+      rgb(var(--growth-rgb) / .12),
+      transparent 58%
+    );
+  transition: opacity .45s ease, transform .7s cubic-bezier(.22,.75,.2,1);
+}
+
+#my-services .rml-animated-feature-card:is(:hover,:focus-within) .rml-feature-card-glow {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+#my-services .rml-feature-card-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+#my-services .rml-animated-feature-card .service-brand-icon {
+  transition: transform .55s cubic-bezier(.22,.75,.2,1);
+  transform-origin: center;
+}
+
+#my-services .rml-animated-feature-card:is(:hover,:focus-within) .service-brand-icon {
+  transform: translateY(-4px) scale(1.12);
+}
+
+#my-services .rml-animated-feature-card .service-type {
+  position: relative;
+  z-index: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: rgb(var(--brand-rgb));
+  background: rgb(var(--tint-rgb));
+  border: 1px solid rgb(var(--brand-rgb) / .12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #my-services .rml-feature-card-glow,
+  #my-services .rml-animated-feature-card .service-brand-icon {
+    transition: none;
+  }
+}
+
+/* End animated My Services feature cards */

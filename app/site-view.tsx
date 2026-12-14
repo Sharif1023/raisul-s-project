@@ -1,4 +1,5 @@
 import { AnimatedMenuBar } from '../components/ui/animated-menu-bar';
+import { AnimatedFeatureCard, type AnimatedFeatureCardProps } from '../components/ui/animated-feature-card';
 import { createElement, ViewTransition, type ReactNode } from 'react';
 import { PublicBack, PublicPageRuntime } from './public-navigation';
 import design from '../generated/design.json';
@@ -44,7 +45,7 @@ function Block({ block, editing }: { block: Site['blocks'][number]; editing?:boo
     {block.link && block.linkLabel && <a href={block.link}>{block.linkLabel}</a>}
   </section>;
 }
-type RenderOptions = { preview: boolean; service?: ServiceSlug; contactPage?:boolean; aboutPage?:boolean; blogPage?:boolean; editing?:boolean; heroStats?:ReactNode };
+type RenderOptions = { preview: boolean; service?: ServiceSlug; contactPage?:boolean; aboutPage?:boolean; blogPage?:boolean; editing?:boolean; heroStats?:ReactNode; featureCardIndex?:number };
 function renderNode(node: Node, site: Site, key: string, options:RenderOptions): ReactNode {
   const {preview,service,contactPage,aboutPage,blogPage,editing,heroStats}=options;
   const detailPage=service||contactPage||aboutPage||blogPage;
@@ -122,8 +123,15 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
   const tag = node.tag==='h4' && (contactPage||aboutPage||blogPage) ? 'h2' : node.tag==='h4' && service ? 'h3' : tags[node.tag] ?? node.tag;
   if (voidTags.has(tag)) return createElement(tag, props);
   if (tag === 'textarea') return createElement(tag, { ...props, defaultValue: node.children.filter((part): part is TextNode => Array.isArray(part)).map((part) => part[0]).join('') });
+  let featureCardCursor = 0;
   let children = node.children.map((child, index) => {
-    if (!Array.isArray(child)) return renderNode(child, site, key + '.' + index, options);
+    if (!Array.isArray(child)) {
+      if (classes.includes('service-offerings-grid') && child.tag === 'article') {
+        const cardIndex = featureCardCursor++;
+        return renderNode(child, site, key + '.' + index, { ...options, featureCardIndex: cardIndex });
+      }
+      return renderNode(child, site, key + '.' + index, options);
+    }
     const [original, field] = child;
     if (editing && 'data-mode-label' in props) return site.appearance.mode==='dark'?'Night':'Light';
     if (!field) return original;
@@ -214,6 +222,18 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
       ...site.blocks.filter((block) => block.enabled && block.after === id).map((block) => <Block block={block} key={block.id} editing={editing}/>),
     ])];
   }
+  if (tag === 'article' && options.featureCardIndex !== undefined) {
+    const cardProps = { ...props };
+    delete cardProps.key;
+    const featureColors = ['orange', 'purple', 'blue'] as const;
+
+    return createElement(AnimatedFeatureCard, {
+      ...cardProps,
+      key,
+      color: featureColors[options.featureCardIndex % featureColors.length],
+    } as AnimatedFeatureCardProps, ...children);
+  }
+
   const element=createElement(tag,props,...children);
   if (!isServicesNavigation) return element;
   const labels=Object.fromEntries(serviceSlugs.map((slug)=>[slug,site.servicePages[slug].label])) as Record<ServiceSlug,string>;
