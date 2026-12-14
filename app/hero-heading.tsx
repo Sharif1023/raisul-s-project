@@ -111,7 +111,7 @@ export function HeroHeading({ lines, className = '', fieldIds, editing = false }
   }, [editing]);
 
   let wordIndex = 0;
-  const headingLines = lines.map((line) => editing ? line : line.split(/(\s+)/).map((part, index) => {
+  const headingLines = lines.map((line) => editing || line.trim() !== 'Return on Investment' ? line : line.split(/(\s+)/).map((part, index) => {
     if (!part.trim()) return part;
     const wordStyle = { '--rml-hero-word-index': wordIndex++ } as CSSProperties;
     return <span key={index} className="rml-hero-heading-word" style={wordStyle}>{part}</span>;
