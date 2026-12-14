@@ -309,3 +309,347 @@
   .rml-enquiry-cards { display:grid; gap:10px; }
   .rml-enquiry-cards article { display:grid; gap:8px; overflow-wrap:anywhere; }
 }
+
+
+/* From Uiverse.io by alexruix - https://uiverse.io/alexruix/fat-cobra-72 */
+/* MIT License, Copyright (c) alexruix (Alex Ruiz) */
+
+.rml-login {
+  background: radial-gradient(ellipse at 50% 18%, #27384a 0%, #151c28 54%, #10151e 100%);
+  color-scheme: dark;
+}
+
+.rml-login .rml-login-card {
+  width: min(100%, 440px);
+  padding: clamp(28px, 5vw, 38px) clamp(22px, 5vw, 34px);
+  text-align: center;
+  color: #f5f5f5;
+  background: #2a2b38;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 14px;
+  box-shadow: 0 22px 70px rgb(0 0 0 / 32%);
+  gap: 16px;
+}
+
+.rml-login .rml-wordmark {
+  display: inline-block;
+  width: fit-content;
+  margin: 0 auto 4px;
+  color: #ffeba7;
+  text-decoration: none;
+}
+
+.rml-login .rml-login-title {
+  margin: 0 0 4px;
+  color: #f5f5f5;
+  font-size: clamp(24px, 4vw, 29px);
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+
+.rml-login .rml-login-field {
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  align-items: center;
+  gap: .65rem;
+  margin: 0;
+  padding: .45rem .95rem;
+  color: #ffeba7;
+  background: #1f2029;
+  border: 1px solid rgb(255 255 255 / 7%);
+  border-radius: 6px;
+  transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+
+.rml-login .rml-login-field:focus-within {
+  border-color: rgb(255 235 167 / 65%);
+  box-shadow: 0 0 0 3px rgb(255 235 167 / 9%);
+  background: #20212b;
+}
+
+.rml-login .rml-login-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  color: #ffeba7;
+}
+
+.rml-login .rml-login-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  color: #f5f5f5;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 450;
+}
+
+.rml-login .rml-login-field input:focus {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.rml-login .rml-login-field input::placeholder {
+  color: #aeb3c1;
+  opacity: 1;
+  transition: opacity .25s ease;
+}
+
+.rml-login .rml-login-field input:focus::placeholder {
+  opacity: 0;
+}
+
+.rml-login .rml-login-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.rml-login .rml-login-submit {
+  width: 100%;
+  min-height: 46px;
+  margin: 5px 0 0;
+  padding: .75rem 1.2rem;
+  color: #5e6681;
+  background: #ffeba7;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: 0 8px 24px rgb(255 235 167 / 20%);
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  transition: color .3s ease, background .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+
+.rml-login .rml-login-submit:hover:not(:disabled) {
+  color: #ffeba7;
+  background: #5e6681;
+  border-color: #5e6681;
+  box-shadow: 0 8px 24px rgb(16 39 112 / 20%);
+  transform: translateY(-1px);
+}
+
+.rml-login .rml-login-help {
+  margin: 0;
+  color: #c6c8d2;
+  line-height: 1.65;
+}
+
+.rml-login .rml-login-card > label:not(.rml-login-field) {
+  color: #f5f5f5;
+  text-align: left;
+}
+
+.rml-login .rml-login-card > label:not(.rml-login-field) input {
+  color: #f5f5f5;
+  background: #1f2029;
+  border-color: rgb(255 255 255 / 10%);
+}
+
+.rml-login .rml-note {
+  color: #b7f4d5;
+  background: rgb(48 180 125 / 13%);
+  border: 1px solid rgb(92 220 160 / 20%);
+}
+
+.rml-login .rml-error {
+  color: #ffc3cb;
+  background: rgb(220 65 85 / 13%);
+  border: 1px solid rgb(255 120 140 / 20%);
+}
+
+.rml-login .rml-login-card > button[type="button"] {
+  width: 100%;
+  color: #f5f5f5;
+  background: transparent;
+  border-color: rgb(255 255 255 / 20%);
+}
+
+.rml-login .rml-login-card > button[type="button"]:hover {
+  color: #ffeba7;
+  background: rgb(255 255 255 / 5%);
+  border-color: #ffeba7;
+}
+
+@media (max-width: 480px) {
+  .rml-login { padding: 18px 14px; }
+  .rml-login .rml-login-card { border-radius: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rml-login .rml-login-field,
+  .rml-login .rml-login-field input::placeholder,
+  .rml-login .rml-login-submit {
+    transition: none;
+  }
+}
+
+/* End Uiverse login form adaptation */
+
+
+/* Raisul Marketing Lab theme-matched login design */
+
+/* Match the website's active Cobalt & Mint palette */
+.rml-login {
+  color-scheme: inherit;
+  color: rgb(var(--ink-rgb, 17 24 39));
+  background:
+    radial-gradient(ellipse at 12% 12%, rgb(var(--brand-rgb, 36 38 200) / .09), transparent 43%),
+    radial-gradient(ellipse at 88% 88%, rgb(var(--growth-rgb, 16 185 129) / .09), transparent 43%),
+    rgb(var(--paper-rgb, 245 247 251));
+}
+
+.rml-login .rml-login-card {
+  position: relative;
+  overflow: hidden;
+  color: rgb(var(--ink-rgb, 17 24 39));
+  background: rgb(var(--surface-rgb, 255 255 255));
+  border: 1px solid rgb(var(--line-rgb, 234 236 240));
+  border-radius: 18px;
+  box-shadow: 0 22px 65px rgb(var(--shadow-rgb, 15 23 42) / .10);
+  gap: 17px;
+}
+
+.rml-login .rml-login-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--brand-rgb, 36 38 200)),
+    rgb(var(--highlight-rgb, 119 120 245)),
+    rgb(var(--growth-rgb, 16 185 129))
+  );
+}
+
+.rml-login .rml-wordmark {
+  color: rgb(var(--brand-rgb, 36 38 200));
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.rml-login .rml-login-title {
+  color: rgb(var(--ink-rgb, 17 24 39));
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+
+.rml-login .rml-login-field {
+  min-height: 54px;
+  background: rgb(var(--field-bg-rgb, 248 249 253));
+  border: 1px solid rgb(var(--field-border-rgb, 225 230 240));
+  border-radius: 10px;
+  color: rgb(var(--brand-rgb, 36 38 200));
+  transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+
+.rml-login .rml-login-field:focus-within {
+  background: rgb(var(--surface-rgb, 255 255 255));
+  border-color: rgb(var(--brand-rgb, 36 38 200) / .65);
+  box-shadow: 0 0 0 4px rgb(var(--brand-rgb, 36 38 200) / .09);
+}
+
+.rml-login .rml-login-icon {
+  color: rgb(var(--brand-rgb, 36 38 200));
+}
+
+.rml-login .rml-login-field input {
+  color: rgb(var(--body-strong-rgb, 52 64 84));
+}
+
+.rml-login .rml-login-field input::placeholder {
+  color: rgb(var(--muted-rgb, 102 112 133));
+}
+
+.rml-login .rml-login-submit {
+  min-height: 48px;
+  color: rgb(var(--on-action-rgb, 255 255 255));
+  background: linear-gradient(
+    110deg,
+    rgb(var(--action-start-rgb, 69 71 238)),
+    rgb(var(--action-end-rgb, 25 27 158))
+  );
+  border: 1px solid rgb(var(--brand-rgb, 36 38 200));
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgb(var(--brand-rgb, 36 38 200) / .19);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .045em;
+  transition: background .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+
+.rml-login .rml-login-submit:hover:not(:disabled) {
+  color: rgb(var(--on-action-rgb, 255 255 255));
+  background: linear-gradient(
+    110deg,
+    rgb(var(--action-rgb, 36 38 200)),
+    rgb(var(--brand-dark-rgb, 25 27 158))
+  );
+  border-color: rgb(var(--brand-rgb, 36 38 200));
+  box-shadow: 0 10px 27px rgb(var(--brand-rgb, 36 38 200) / .24);
+  transform: translateY(-2px);
+}
+
+.rml-login .rml-login-help {
+  color: rgb(var(--body-rgb, 71 84 103));
+}
+
+.rml-login .rml-note {
+  color: rgb(var(--success-text-rgb, 36 89 65));
+  background: rgb(var(--success-bg-rgb, 242 250 246));
+  border: 1px solid rgb(var(--success-border-rgb, 207 229 219));
+}
+
+.rml-login .rml-error {
+  color: rgb(var(--error-text-rgb, 159 18 57));
+  background: rgb(var(--error-bg-rgb, 255 241 242));
+  border: 1px solid rgb(var(--error-border-rgb, 244 63 94));
+}
+
+.rml-login .rml-login-card > button[type="button"] {
+  color: rgb(var(--brand-rgb, 36 38 200));
+  background: rgb(var(--tint-rgb, 238 238 255));
+  border: 1px solid rgb(var(--line-rgb, 234 236 240));
+  border-radius: 9px;
+}
+
+.rml-login .rml-login-card > button[type="button"]:hover {
+  background: rgb(var(--tint-hover-rgb, 248 248 255));
+  border-color: rgb(var(--brand-rgb, 36 38 200) / .4);
+}
+
+.rml-login :is(input, button, a):focus-visible {
+  outline: 2px solid rgb(var(--brand-rgb, 36 38 200));
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .rml-login .rml-login-card {
+    border-radius: 14px;
+    padding: 27px 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rml-login .rml-login-field,
+  .rml-login .rml-login-submit {
+    transition: none;
+  }
+}
+
+/* End theme-matched login design */

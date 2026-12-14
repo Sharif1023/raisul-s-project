@@ -9,6 +9,7 @@ import { Account, Analytics, Audit, History, MediaLibrary, PageVisitReport, Team
 import { ImageUploadContext } from './image-input';
 import { contentSelection, type ContentSelection } from './content-selection';
 import { AdminIcon } from './icons';
+import { LockKeyhole, Mail } from 'lucide-react';
 import { Overview } from './overview';
 import { Leads } from './enquiries';
 import { SecurityAccount, VerificationCodeField } from './security-account';
@@ -63,14 +64,26 @@ function Login({onLogin,notice}:{onLogin:(user:User)=>void;notice:string}) {
     finally{setBusy(false);}
   }
   return <main className="rml-admin rml-login">
-    <form className="rml-panel rml-stack" onSubmit={submit}>
+    <form className="rml-panel rml-stack rml-login-card" onSubmit={submit}>
       <a href="/" className="rml-wordmark">Raisul’s Marketing Lab</a>
-      <h1>{challenge?'Verify your sign-in':'Sign in to Admin'}</h1>
-      {challenge?<><p className="rml-muted">Open your authenticator app for the current six-digit code, or use one of your saved recovery codes.</p><VerificationCodeField recovery focus/></>
-        :<><label>Email<input name="email" type="email" required autoComplete="username"/></label>
-          <label>Password<input name="password" type="password" required autoComplete="current-password"/></label></>}
+      {/* From Uiverse.io by alexruix - https://uiverse.io/alexruix/fat-cobra-72
+          MIT License, Copyright (c) alexruix (Alex Ruiz) */}
+      <h1 className="rml-login-title">{challenge?'Verify your sign-in':'Sign in to Admin'}</h1>
+      {challenge?<><p className="rml-login-help">Open your authenticator app for the current six-digit code, or use one of your saved recovery codes.</p><VerificationCodeField recovery focus/></>
+        :<>
+          <label className="rml-login-field">
+            <Mail className="rml-login-icon" aria-hidden="true" strokeWidth={1.8}/>
+            <span className="rml-login-sr">Email</span>
+            <input name="email" type="email" required autoComplete="username" placeholder="Email"/>
+          </label>
+          <label className="rml-login-field">
+            <LockKeyhole className="rml-login-icon" aria-hidden="true" strokeWidth={1.8}/>
+            <span className="rml-login-sr">Password</span>
+            <input name="password" type="password" required autoComplete="current-password" placeholder="Password"/>
+          </label>
+        </>}
       {(error||notice)&&<p role={error?'alert':'status'} className={error?'rml-error':'rml-note'}>{error||notice}</p>}
-      <button className="rml-primary" disabled={busy}>{busy?'Verifying…':challenge?'Verify code':'Sign in'}</button>
+      <button className="rml-primary rml-login-submit" disabled={busy}>{busy?'Verifying…':challenge?'Verify code':'Sign in'}</button>
       {challenge&&<button type="button" disabled={busy} onClick={()=>{setChallenge('');setError('');}}>Back to sign-in</button>}
     </form>
   </main>;
