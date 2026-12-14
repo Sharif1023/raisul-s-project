@@ -77,48 +77,32 @@ export function HeroHeading({ lines, className = '', fieldIds, editing = false }
     };
   }, []);
 
-  useLayoutEffect(() => {
-    if (editing) return;
-    const element = heading.current;
-    const section = element?.closest('#home');
-    if (!element || !section) return;
 
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const sectionTop = section.getBoundingClientRect().top;
-      // Finish the fill as the heading reaches the top of the viewport.
-      const distance = Math.max(1, element.getBoundingClientRect().top - sectionTop);
-      const progress = Math.min(1, Math.max(0, -sectionTop / distance));
-      element.style.setProperty('--rml-hero-fill-progress', String(progress));
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule);
-    resize?.observe(section);
-    resize?.observe(element);
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    update();
-    return () => {
-      cancelAnimationFrame(frame);
-      resize?.disconnect();
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      element.style.removeProperty('--rml-hero-fill-progress');
-    };
-  }, [editing]);
+  const headingLines = lines.map((line) => {
+    if (editing || line.trim() !== 'Return on Investment') return line;
 
-  let wordIndex = 0;
-  const headingLines = lines.map((line) => editing || line.trim() !== 'Return on Investment' ? line : line.split(/(\s+)/).map((part, index) => {
-    if (!part.trim()) return part;
-    const wordStyle = { '--rml-hero-word-index': wordIndex++ } as CSSProperties;
-    return <span key={index} className="rml-hero-heading-word" style={wordStyle}>{part}</span>;
-  }));
+    return (
+      <span className="rml-roi-typewriter">
+        {[...line].map((character, index) => {
+          const visibleCharacter = character === ' ' ? '\u00a0' : character;
+
+          return (
+            <span
+              key={index}
+              className="rml-roi-char"
+              style={{ '--rml-roi-char-index': index } as CSSProperties}
+            >
+              <span className="rml-roi-char-base">{visibleCharacter}</span>
+              <span className="rml-roi-char-fill" aria-hidden="true">{visibleCharacter}</span>
+            </span>
+          );
+        })}
+      </span>
+    );
+  });
+
   const style = {
     '--rml-hero-fallback-units': Math.max(1, ...lines.map(fallbackLineUnits)),
-    '--rml-hero-word-count': wordIndex,
   } as CSSProperties;
   const classes = editing ? className : className.split(/\s+/).filter((name) => name !== 'reveal').join(' ');
   return <h1 ref={heading} className={`rml-hero-heading ${classes}`} style={style} aria-label={editing ? undefined : lines.join(' ')}

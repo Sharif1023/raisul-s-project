@@ -31,9 +31,69 @@
   #home .hero-actions .ui-action { font-size:12px; white-space:normal; }
 }
 
-@media(prefers-reduced-motion:no-preference) {
-  #home .rml-hero-heading-word {
-    --rml-word-progress: calc(var(--rml-hero-fill-progress, 0) * var(--rml-hero-word-count) - var(--rml-hero-word-index));
-    opacity: calc(.3 + .7 * clamp(0, var(--rml-word-progress), 1));
+
+
+
+/* Return on Investment character-by-character typewriter loop */
+@property --rml-roi-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+#home .rml-roi-typewriter {
+  --rml-roi-progress: 0;
+  display: inline;
+  white-space: nowrap;
+  letter-spacing: normal;
+  animation: rml-roi-typewriter-loop 8s linear infinite;
+}
+
+#home .rml-roi-char {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+  margin-right: var(--heading-tracking, -.055em);
+}
+
+#home .rml-roi-char:last-child {
+  margin-right: 0;
+}
+
+#home .rml-roi-char-base {
+  opacity: .3;
+}
+
+#home .rml-roi-char-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: inherit;
+  opacity: clamp(0, calc(var(--rml-roi-progress, 0) * 20 - var(--rml-roi-char-index)), 1);
+  pointer-events: none;
+}
+
+@keyframes rml-roi-typewriter-loop {
+  0% {
+    --rml-roi-progress: 0;
+    animation-timing-function: steps(20, end);
+  }
+  42% {
+    --rml-roi-progress: 1;
+  }
+  58% {
+    --rml-roi-progress: 1;
+    animation-timing-function: steps(20, start);
+  }
+  100% {
+    --rml-roi-progress: 0;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  #home .rml-roi-typewriter {
+    animation: none;
+    --rml-roi-progress: 1;
+  }
+}
+/* End Return on Investment character-by-character typewriter loop */
