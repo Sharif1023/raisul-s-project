@@ -97,7 +97,7 @@ function ArticleGrid({page,posts,links,filters,editing}:{page:Site['blog'];posts
     {visible.length?<div className="rml-blog-grid">{visible.map((post)=>{
       const index=editing?page.posts.findIndex((item)=>item.id===post.id):-1;
       return <article className="rml-blog-card reveal" key={post.id} data-blog-month={post.publishedAt.slice(0,7)}
-        data-blog-category={post.category} data-editor-fields={editing?`posts.${index}.image posts.${index}.title posts.${index}.category posts.${index}.excerpt`:undefined}>
+        data-blog-category={post.category} data-editor-fields={editing?`posts.${index}.image posts.${index}.title posts.${index}.category`:undefined}>
         <a href={links.post(post)} className="rml-blog-card-image" tabIndex={-1} aria-hidden="true">
           {post.image?<img src={post.image} alt="" width="800" height="500" loading="lazy" decoding="async"/>:<span className="rml-blog-card-placeholder"><ArticleIcon/></span>}
         </a>
@@ -109,7 +109,6 @@ function ArticleGrid({page,posts,links,filters,editing}:{page:Site['blog'];posts
               {!post.published&&<span className="rml-blog-draft">Draft</span>}
             </p>}
           </div>
-          {post.excerpt&&<p className="rml-blog-card-excerpt"><ArticleExcerpt post={post}/></p>}
         </div>
       </article>;
     })}</div>:<div className="rml-blog-empty" data-editor-fields={editing?'emptyTitle emptyBody':undefined}>
