@@ -618,7 +618,7 @@
       render({ instant: true });
     }));
 
-    // Added for the supplied three-second carousel, including seamless wrapping.
+    // Added for the continuous two-second carousel, including seamless wrapping.
     document.querySelectorAll('[data-cap-carousel]').forEach((carousel, carouselNumber) => whenNear(carousel.closest('section') || carousel, () => {
       const track = carousel.querySelector('[data-cap-track]');
       const section = carousel.closest('section') || carousel.parentElement;
@@ -634,7 +634,6 @@
       let timer = null;
       let finishTimer = null;
       let resizeFrame = null;
-      let hovered = false;
       let animating = false;
       let inViewport = !('IntersectionObserver' in window);
       cleanups.push(()=>{inViewport=false;if(timer!==null)window.clearInterval(timer);if(finishTimer!==null)window.clearTimeout(finishTimer);});
@@ -717,7 +716,6 @@
       const canAutoplay = () =>
         count > 1 &&
         inViewport &&
-        !hovered &&
         !section.contains(document.activeElement) &&
         !reducedMotion.matches &&
         !document.hidden;
@@ -727,7 +725,7 @@
         timer = null;
         if (canAutoplay()) timer = window.setInterval(() => {
           if (canAutoplay() && !animating) move(logicalIndex + 1, true);
-        }, 3000);
+        }, 2000);
       };
       const move = (requested, adjacent = false) => {
         const next = ((requested % count) + count) % count;
@@ -793,15 +791,6 @@
         event.preventDefault();
         syncAutoplay();
       });
-      listen(carousel, 'pointerenter', (event) => {
-        if (event.pointerType === 'touch') return;
-        hovered = true;
-        syncAutoplay();
-      });
-      listen(carousel, 'pointerleave', () => {
-        hovered = false;
-        syncAutoplay();
-      });
       listen(section, 'focusin', () => {
         // If a keyboard user reaches a newly selected original during a wrap,
         // snap to that original before focus can remain outside the viewport.
@@ -837,7 +826,7 @@
       const updateMotion = () => {
         finish();
         const timing = section.querySelector('.cap-timing');
-        if (timing) timing.textContent = reducedMotion.matches ? 'USE THE PROJECT BUTTONS' : 'CHANGES EVERY 3 SECONDS';
+        if (timing) timing.textContent = reducedMotion.matches ? 'USE THE PROJECT BUTTONS' : 'CHANGES EVERY 2 SECONDS';
         const label = section.querySelector('.cap-auto-label');
         if (label) [...label.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()).forEach((node) => {
           node.textContent = reducedMotion.matches ? ' MANUAL SHOWCASE ' : ' AUTOMATIC SHOWCASE ';

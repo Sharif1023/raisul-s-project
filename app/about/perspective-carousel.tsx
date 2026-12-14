@@ -7,7 +7,6 @@ export function PerspectiveCarousel({cards,labels,editing=false}:{cards:ReactNod
   const root=useRef<HTMLDivElement>(null);
   const pointer=useRef<{id:number;x:number;y:number}|null>(null);
   const [active,setActive]=useState(0);
-  const [hover,setHover]=useState(false);
   const [focus,setFocus]=useState(false);
   const [paused,setPaused]=useState(false);
   const [ready,setReady]=useState(false);
@@ -31,15 +30,14 @@ export function PerspectiveCarousel({cards,labels,editing=false}:{cards:ReactNod
     };
   },[]);
   useEffect(()=>{
-    if(count<2||editing||paused||hover||focus||!ready||!visible)return;
-    const timer=setTimeout(()=>setActive((current+1)%count),4500);
+    if(count<2||editing||paused||focus||!ready||!visible)return;
+    const timer=setTimeout(()=>setActive((current+1)%count),1500);
     return ()=>clearTimeout(timer);
-  },[count,current,editing,focus,hover,paused,ready,visible]);
+  },[count,current,editing,focus,paused,ready,visible]);
 
   const select=(value:number)=>setActive((value+count)%count);
   return <div className="rml-about-perspective" ref={root} role="region" aria-label="Strategy and measurement cards"
     aria-roledescription={count>1?'carousel':undefined}
-    onPointerEnter={(event)=>{if(event.pointerType!=='touch')setHover(true);}} onPointerLeave={()=>setHover(false)}
     onFocus={()=>setFocus(true)} onBlur={(event)=>{if(!event.currentTarget.contains(event.relatedTarget))setFocus(false);}}
     onKeyDown={(event)=>{
       if(count<2)return;
