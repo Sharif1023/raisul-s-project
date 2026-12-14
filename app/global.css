@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.platform-consent {
+  position: fixed; z-index: 120; right: max(16px, env(safe-area-inset-right));
+  bottom: 82px; width: min(390px, calc(100% - 32px)); padding: 18px;
+  color: rgb(var(--ink-rgb)); background: rgb(var(--surface-rgb));
+  border: 1px solid rgb(var(--line-rgb)); border-radius: 16px;
+  box-shadow: 0 12px 40px #0f172a22; font-size: 14px;
+}
+.platform-consent p { margin: 8px 0 12px; }
+.platform-consent label { display: block; margin: 6px 0; }
+.platform-consent input { margin-right: 8px; }
+.platform-consent button {
+  margin: 6px 8px 0 0; padding: 7px 12px; border-radius: 7px;
+  color: rgb(var(--brand-rgb)); border: 1px solid rgb(var(--line-rgb));
+}
+.platform-consent button:first-of-type { color: rgb(var(--on-brand-rgb)); background: rgb(var(--brand-rgb)); }
+.platform-privacy { display: block; margin: 12px auto 72px; font-size: 13px; text-decoration: underline; }
+.rml-ip-location-note { color:rgb(var(--muted-rgb)); font-size:.86rem; }
+.platform-preview { padding: 6px; text-align: center; background: #fff4c8; color: #17223a; }
+.cms-block { max-width: 1200px; margin-inline: auto; padding: 44px 20px; }
+.cms-block h2 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; }
+.cms-block p { margin-top: 14px; white-space: pre-line; }
+.cms-block img { max-width: min(100%, 600px); height: auto; margin-top: 16px; }
+.cms-block a { display: inline-block; margin-top: 16px; text-decoration: underline; }
+
+.rml-service-nav { position:relative; min-width:0; }
+.rml-service-nav summary {
+  display:flex; align-items:center; gap:7px; min-height:32px;
+  cursor:pointer; list-style:none;
+}
+.rml-service-nav summary::-webkit-details-marker { display:none; }
+.rml-service-chevron {
+  width:6px; height:6px; border-bottom:1.5px solid currentColor; border-right:1.5px solid currentColor;
+  flex:none; transform:translateY(-2px) rotate(45deg); transition:transform .2s var(--ease);
+}
+.rml-service-nav[open] .rml-service-chevron { transform:translateY(2px) rotate(225deg); }
+.rml-service-nav ul {
+  width:max-content; min-width:174px; max-width:min(260px,90vw); position:absolute; z-index:110;
+  inset:100% auto auto 0; padding:6px; overflow-wrap:anywhere;
+  color:rgb(var(--ink-rgb)); background:rgb(var(--surface-rgb));
+  border:1px solid rgb(var(--line-rgb)); border-radius:12px; box-shadow:0 12px 30px rgb(var(--shadow-rgb)/.18);
+}
+.rml-service-nav ul a { display:block; padding:9px 11px; border-radius:7px; font-size:13px; font-weight:700; }
+.rml-service-nav ul a:is(:hover,[aria-current]) { color:rgb(var(--brand-rgb)); background:rgb(var(--tint-rgb)); }
+.rml-service-nav :is(summary,a):focus-visible { outline:2px solid rgb(var(--brand-rgb)); outline-offset:2px; }
+.mobile-menu .rml-service-nav summary { min-height:44px; justify-content:space-between; }
+.mobile-menu .rml-service-nav ul { position:static; width:100%; min-width:0; max-width:none; box-shadow:none; }
+.rml-mobile-blog-link { display:flex; align-items:center; min-height:44px; padding:10px; border-radius:10px; font-size:13px; font-weight:700; }
+.rml-mobile-blog-link:is(:hover,[aria-current]) { color:rgb(var(--brand-rgb)); background:rgb(var(--paper-rgb)); }
+@media (min-width:951px) and (max-width:1120px) {
+  .desktop-nav { gap:12px; }
+}
+.footer-bottom { justify-content:center; text-align:center; }
+.rml-footer-socials { display:flex; flex-wrap:wrap; gap:7px; list-style:none; }
+.rml-footer-socials a { display:grid; place-items:center; width:40px; min-height:40px; border-radius:50%; border:1px solid rgb(var(--line-rgb)); color:rgb(var(--brand-rgb)); background:rgb(var(--surface-rgb)); }
+.rml-footer-socials a:hover { border-color:rgb(var(--brand-rgb)/.45); background:rgb(var(--tint-rgb)); }
+@view-transition { navigation:auto; }
+::view-transition-old(root),::view-transition-new(root) { animation-duration:180ms; }
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-old(root),::view-transition-new(root) { animation:none; }
+}
+
+
+/* Keep text readable on the lighter neighbouring carousel cards. */
+.cap-slide:not(.is-active) .cap-card-content :is(.cap-card-meta,p,.cap-project-link) {
+  color:rgb(var(--ink-rgb));
+}
+.rml-home-about-link { margin:12px 0 0 12px; }
+@media (max-width:767px) {
+  .rml-home-about-link { width:100%; margin:12px 0 0; }
+}
+.rml-enquiry-confirmation-link { text-decoration: underline; text-underline-offset: 0.2em; }

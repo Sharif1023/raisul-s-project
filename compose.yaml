@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-raisul}
+      MYSQL_USER: ${DB_USER:-raisul}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    restart: unless-stopped
+  app:
+    build: .
+    init: true
+    environment:
+      SITE_ORIGIN: ${SITE_ORIGIN:-http://localhost:3000}
+      TRUSTED_CLIENT_IP_HEADER: ${TRUSTED_CLIENT_IP_HEADER:-}
+      DB_NAME: ${DB_NAME:-raisul}
+      DB_USER: ${DB_USER:-raisul}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_HOST: db
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      BOOKING_SMTP_KEY: ${BOOKING_SMTP_KEY:-}
+      GMAIL_MAILBOX_KEY: ${GMAIL_MAILBOX_KEY:-}
+      CONTACT_CONFIRMATION_SECRET: ${CONTACT_CONFIRMATION_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_REQUIRE_TLS: ${SMTP_REQUIRE_TLS:-true}
+      SECURITY_ALERT_EMAIL: ${SECURITY_ALERT_EMAIL:-}
+      SECURITY_TOTP_KEY: ${SECURITY_TOTP_KEY:-}
+      SECURITY_BACKUP_DIR: ${SECURITY_BACKUP_DIR:-}
+      SECURITY_BACKUP_MAX_HOURS: ${SECURITY_BACKUP_MAX_HOURS:-36}
+      SECURITY_LOG_RETENTION_DAYS: ${SECURITY_LOG_RETENTION_DAYS:-90}
+      SECURITY_GEO_CITY_DB: ${SECURITY_GEO_CITY_DB:-}
+      SECURITY_GEO_NETWORK_DB: ${SECURITY_GEO_NETWORK_DB:-}
+      CUSTOMER_LOCATION_RETENTION_DAYS: ${CUSTOMER_LOCATION_RETENTION_DAYS:-90}
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh","-c","npm run db:migrate && exec npm start"]
+    restart: unless-stopped
+volumes:
+  mysql-data:

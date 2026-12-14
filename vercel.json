@@ -1,0 +1,6 @@
+{
+  "framework": "nextjs",
+  "fluid": true,
+  "buildCommand": "npm run build",
+  "crons": [{"path": "/api/tasks/maintenance", "schedule": "17 3 * * *"}]
+}

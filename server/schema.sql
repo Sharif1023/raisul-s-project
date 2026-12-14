@@ -1,0 +1,121 @@
+CREATE TABLE IF NOT EXISTS team_users (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  name VARCHAR(120) NOT NULL,
+  password_hash VARCHAR(240) NOT NULL,
+  role ENUM('admin','editor','analyst') NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token_hash BINARY(32) PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  expires_at DATETIME NOT NULL,
+  INDEX session_expiry (expires_at),
+  CONSTRAINT session_user FOREIGN KEY (user_id) REFERENCES team_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS team_permissions (
+  user_id INT UNSIGNED PRIMARY KEY,
+  permissions JSON NOT NULL,
+  CONSTRAINT permissions_user FOREIGN KEY (user_id) REFERENCES team_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS admin_settings (
+  id TINYINT UNSIGNED PRIMARY KEY,
+  login_slug VARCHAR(60) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS site_state (
+  id TINYINT UNSIGNED PRIMARY KEY,
+  draft JSON NOT NULL,
+  published JSON NOT NULL,
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  published_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS site_revisions (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  snapshot JSON NOT NULL,
+  user_id INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT revision_user FOREIGN KEY (user_id) REFERENCES team_users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS media_files (
+  id CHAR(36) CHARACTER SET ascii PRIMARY KEY,
+  name VARCHAR(160) NOT NULL,
+  width INT UNSIGNED NOT NULL,
+  height INT UNSIGNED NOT NULL,
+  size_bytes INT UNSIGNED NOT NULL,
+  image LONGBLOB NOT NULL,
+  archived BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX media_created (archived, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS media_links (
+  id CHAR(36) CHARACTER SET ascii PRIMARY KEY,
+  name VARCHAR(160) NOT NULL,
+  url VARCHAR(1800) NOT NULL,
+  archived BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX media_link_created (archived, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS enquiries (
+  id CHAR(36) CHARACTER SET ascii PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  email VARCHAR(120) NOT NULL,
+  website VARCHAR(500) NOT NULL,
+  service VARCHAR(120) NOT NULL,
+  goal VARCHAR(300) NOT NULL,
+  status ENUM('new','contacted','qualified','closed','spam') NOT NULL DEFAULT 'new',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX enquiry_date (created_at, id),
+  INDEX enquiry_status (status, created_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS consultation_requests (
+  enquiry_id CHAR(36) CHARACTER SET ascii PRIMARY KEY,
+  phone VARCHAR(50) NOT NULL,
+  channels JSON NOT NULL,
+  slot_at DATETIME NULL UNIQUE,
+  CONSTRAINT consultation_enquiry FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS enquiry_email_settings (
+  id TINYINT UNSIGNED PRIMARY KEY,
+  recipient VARCHAR(254) NOT NULL,
+  enabled BOOLEAN NOT NULL DEFAULT FALSE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS enquiry_email_jobs (
+  enquiry_id CHAR(36) CHARACTER SET ascii PRIMARY KEY,
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  next_attempt DATETIME NOT NULL,
+  delivered_at DATETIME NULL,
+  INDEX enquiry_email_ready (delivered_at, next_attempt, attempts),
+  CONSTRAINT enquiry_email_lead FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS site_events (
+  id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  event VARCHAR(32) NOT NULL,
+  context VARCHAR(48) NOT NULL,
+  campaign VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX event_time (created_at, event),
+  INDEX campaign_time (campaign, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  user_id INT UNSIGNED NULL,
+  action VARCHAR(48) NOT NULL,
+  subject VARCHAR(100) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX audit_date (created_at),
+  CONSTRAINT audit_actor FOREIGN KEY (user_id) REFERENCES team_users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

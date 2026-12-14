@@ -1,0 +1,14 @@
+.rml-submission-location {
+  display:grid; grid-column:1 / -1; gap:7px; min-width:0; padding:12px; border:1px solid rgb(var(--line-rgb));
+  border-radius:12px; background:rgb(var(--surface-rgb)); color:rgb(var(--body-rgb));
+  font-size:13px; line-height:1.5; overflow-wrap:anywhere;
+}
+.rml-submission-location p { margin:0; }
+.rml-submission-location button {
+  justify-self:start; padding:7px 11px; min-height:36px; border:1px solid rgb(var(--brand-rgb)/.25);
+  border-radius:7px; color:rgb(var(--brand-rgb)); background:rgb(var(--tint-rgb)); font-weight:700;
+}
+.rml-submission-location button:focus-visible { outline:2px solid rgb(var(--brand-rgb)); outline-offset:2px; }
+.rml-submission-location button:disabled { cursor:wait; opacity:.6; }
+.rml-submission-location-status:empty { display:none; }
+.rml-submission-location-status { color:rgb(var(--body-strong-rgb)); font-size:12px; }

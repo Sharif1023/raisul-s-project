@@ -1,0 +1,79 @@
+.srv-work-carousel {
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  align-items:center;
+  gap:clamp(28px,5vw,82px);
+  margin-top:clamp(22px,4vw,50px);
+  padding:clamp(16px,3vw,38px);
+  border:1px solid rgb(var(--line-rgb));
+  border-radius:var(--card-radius,24px);
+  background:rgb(var(--surface-rgb));
+}
+.srv-work-stack {
+  position:relative;
+  isolation:isolate;
+  width:90%;
+  margin:4% auto;
+  aspect-ratio:16/11;
+}
+.srv-work-photo,.srv-work-stack[data-single-project]::before,.srv-work-stack[data-single-project]::after {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  border:1px solid rgb(var(--line-rgb));
+  border-radius:var(--card-radius,24px);
+  transform-origin:50% 91%;
+  background:rgb(var(--surface-raised-rgb));
+}
+.srv-work-photo { pointer-events:none; }
+.srv-work-photo[data-front] { pointer-events:auto; box-shadow:0 16px 30px rgb(var(--shadow-rgb)/.16); }
+.srv-work-photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+.srv-work-stack[data-single-project]::before,.srv-work-stack[data-single-project]::after { content:""; }
+.srv-work-stack[data-single-project]::before { transform:translateX(4%) rotate(7deg) scale(.97); background:rgb(var(--tint-rgb)); }
+.srv-work-stack[data-single-project]::after { transform:translateX(-3%) rotate(-7deg) scale(.94); background:rgb(var(--growth-soft-rgb)); }
+.srv-work-content { min-width:0; }
+.srv-work-project h3 { font-size:clamp(21px,2.45vw,33px); line-height:1.2; }
+.srv-work-designation { margin-top:6px; color:rgb(var(--muted-rgb)); font-size:.875rem; }
+.srv-work-description { margin-top:clamp(12px,2vw,23px); color:rgb(var(--body-rgb)); line-height:1.7; overflow-wrap:anywhere; }
+.srv-work-word { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
+.srv-work-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:clamp(16px,2.8vw,30px); }
+.srv-work-arrow,.srv-work-pause {
+  min-height:44px;
+  padding:8px 13px;
+  border:1px solid rgb(var(--line-rgb));
+  border-radius:999px;
+  color:rgb(var(--ink-rgb));
+  background:rgb(var(--surface-raised-rgb));
+  transition:background .2s ease,border-color .2s ease;
+}
+.srv-work-arrow { display:grid; place-items:center; width:44px; padding:0; }
+.srv-work-arrow:is(:hover,:focus-visible),.srv-work-pause:is(:hover,:focus-visible) {
+  border-color:rgb(var(--brand-rgb)/.52);
+  background:rgb(var(--tint-rgb));
+}
+.srv-work-pause { font-size:.78rem; font-weight:750; }
+.srv-work-dots { display:flex; align-items:center; flex-wrap:wrap; }
+.srv-work-dots button { display:grid; place-items:center; width:25px; min-height:28px; }
+.srv-work-dots button::before { content:""; width:8px; height:8px; border:1px solid rgb(var(--muted-rgb)); border-radius:50%; }
+.srv-work-dots button[aria-pressed=true]::before { border-color:rgb(var(--brand-rgb)); background:rgb(var(--brand-rgb)); }
+.srv-work-controls button:focus-visible { outline:2px solid rgb(var(--brand-rgb)); outline-offset:2px; }
+@media (max-width:820px) {
+  .srv-work-carousel { grid-template-columns:minmax(0,1fr); }
+  .srv-work-stack { max-width:540px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .srv-work-controls button { transition:none; }
+}
+
+.srv-work-photo[data-depth="0"] { z-index:3; }
+.srv-work-photo[data-depth="1"] { z-index:2; opacity:.85; transform:translate(4%,1%) rotate(8deg) scale(.97); }
+.srv-work-photo[data-depth="2"] { z-index:1; opacity:.75; transform:translate(-3%,1%) rotate(-9deg) scale(.95); }
+@media (prefers-reduced-motion:no-preference) {
+  .srv-work-photo { transition:transform .42s ease-in-out,opacity .42s ease-in-out; }
+  [data-stepped] .srv-work-photo[data-front] img { animation:srv-work-lift .42s ease-in-out; }
+  [data-stepped] .srv-work-project { animation:srv-work-appear .28s ease-out; }
+  .srv-work-word { animation:srv-work-word .22s ease-out var(--word-delay,0s) both; }
+}
+@keyframes srv-work-lift { 50% { translate:0 -7%; } }
+@keyframes srv-work-appear { from { opacity:0; translate:0 14px; } }
+@keyframes srv-work-word { from { opacity:0; translate:0 4px; } }

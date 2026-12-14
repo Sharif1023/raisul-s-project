@@ -1,0 +1,83 @@
+.rml-page-container {
+  width:min(1200px,calc(100% - 64px));
+  margin-inline:auto;
+}
+.rml-page-surface {
+  position:relative;
+  isolation:isolate;
+  background:rgb(var(--paper-rgb));
+}
+.rml-page-surface-fade {
+  background:linear-gradient(rgb(var(--paper-rgb)),rgb(var(--canvas-rgb)) 860px);
+}
+.rml-page-backdrop {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse 75% 520px at 96% 5%,rgb(var(--brand-rgb)/.09),transparent 78%);
+}
+.rml-page-backdrop-image {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:min(100%,760px);
+  object-fit:cover;
+  opacity:.12;
+  mask-image:linear-gradient(#000 15%,transparent 100%);
+}
+.rml-page-grid {
+  position:absolute;
+  inset:0;
+  background-image:linear-gradient(rgb(var(--brand-rgb)/.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgb(var(--brand-rgb)/.055) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:linear-gradient(#000 0%,transparent min(100%,780px));
+}
+.rml-page-orb {
+  position:absolute;
+  top:var(--orb-top);
+  width:clamp(170px,27vw,380px);
+  aspect-ratio:1;
+  border:1px solid rgb(var(--brand-rgb)/.12);
+  border-radius:50%;
+  background:rgb(var(--brand-rgb)/.045);
+  translate:0 var(--page-drift,0px);
+}
+.rml-page-orb-start { --orb-top:335px; left:-13%; background:transparent; }
+.rml-page-orb-end { --orb-top:65px; right:-9%; }
+.rml-page-kicker {
+  display:inline-block;
+  max-width:100%;
+  padding:7px 12px;
+  border:1px solid rgb(var(--brand-rgb)/.23);
+  border-radius:8px;
+  color:rgb(var(--brand-rgb));
+  background:rgb(var(--brand-rgb)/.055);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.rml-page-title {
+  margin-block:clamp(14px,2vw,24px) 16px;
+  color:rgb(var(--ink-rgb));
+  font-family:var(--heading-font,"Manrope Variable",sans-serif);
+  font-size:clamp(36px,4.75vw,68px);
+  font-weight:var(--heading-weight,800);
+  letter-spacing:var(--heading-tracking,-.055em);
+  line-height:1.06;
+  text-wrap:pretty;
+}
+.rml-page-lede {
+  color:rgb(var(--body-rgb));
+  font-size:clamp(15px,1.45vw,18px);
+  line-height:1.72;
+  text-wrap:pretty;
+}
+@media (max-width:680px) {
+  .rml-page-container { width:calc(100% - 36px); }
+  .rml-page-orb-end { right:-28%; }
+  .rml-page-orb-start { left:-30%; }
+}

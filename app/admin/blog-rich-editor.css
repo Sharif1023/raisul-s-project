@@ -1,0 +1,223 @@
+.rml-blog-field-name {
+  display:block;
+  margin-bottom:6px;
+  font-weight:650;
+}
+
+.rml-blog-editor {
+  min-width:0;
+  border:1px solid #c6cfdf;
+  border-radius:10px;
+  background:#fff;
+}
+
+.rml-blog-toolbar {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 9px;
+  padding:8px;
+  border-bottom:1px solid var(--rml-line);
+  border-radius:9px 9px 0 0;
+  background:var(--rml-paper);
+}
+
+.rml-blog-toolbar-group {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px;
+  min-width:0;
+}
+
+.rml-admin .rml-blog-toolbar select {
+  width:auto;
+  max-width:100%;
+  min-height:36px;
+  padding:4px 5px;
+  font-size:13px;
+}
+
+.rml-admin .rml-blog-format-button {
+  padding:0;
+  width:36px;
+  min-height:36px;
+  border-color:transparent;
+  background:transparent;
+}
+
+.rml-admin .rml-blog-format-button[aria-pressed=true],
+.rml-admin .rml-blog-format-button[aria-expanded=true] {
+  color:var(--rml-blue);
+  border-color:#b0b3ed;
+  background:var(--rml-accent);
+}
+
+.rml-blog-format-button svg {
+  width:17px;
+  height:17px;
+  pointer-events:none;
+}
+
+.rml-blog-format-panel {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:end;
+  gap:8px 12px;
+  padding:10px;
+  border-bottom:1px solid var(--rml-line);
+}
+
+.rml-blog-format-panel label {
+  flex:0 1 auto;
+  min-width:0;
+  font-size:12px;
+}
+
+.rml-blog-format-panel .rml-blog-link {
+  flex:1 1 16rem;
+}
+
+.rml-blog-format-panel .rml-blog-hex {
+  width:90px;
+}
+
+.rml-admin .rml-blog-picker input {
+  width:65px;
+  padding:4px 5px;
+  cursor:pointer;
+}
+
+.rml-blog-swatches {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  min-height:43px;
+}
+
+.rml-admin .rml-blog-swatches button {
+  width:28px;
+  min-height:28px;
+  padding:0;
+  border:1px solid #15213c38;
+  border-radius:50%;
+}
+
+.rml-blog-blur {
+  width:min(100%,13rem);
+}
+
+.rml-admin .rml-blog-blur input {
+  padding:2px 4px;
+  min-height:32px;
+  accent-color:var(--rml-blue);
+}
+
+.rml-admin .rml-blog-format-error {
+  flex-basis:100%;
+  color:#921832;
+}
+
+.rml-blog-editor-content .tiptap {
+  min-height:250px;
+  padding:13px 14px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.rml-blog-editor[data-inline] .tiptap {
+  min-height:49px;
+  font-size:15px;
+  line-height:1.5;
+}
+
+.rml-blog-editor-content .tiptap:focus {
+  outline:2px solid var(--rml-blue);
+  outline-offset:-2px;
+}
+
+.rml-blog-editor-content .tiptap > :first-child {
+  margin-top:0;
+}
+
+.rml-blog-editor .rml-blog-body :is(p,li) {
+  white-space:inherit;
+}
+
+.rml-blog-editor-loading {
+  min-height:44px;
+  padding:11px 14px;
+  color:var(--rml-muted);
+  background:var(--rml-paper);
+}
+
+.rml-blog-editor-count {
+  padding:5px 11px;
+  text-align:end;
+  border-top:1px solid var(--rml-line);
+}
+
+.rml-blog-live {
+  --body-rgb:22 32 56;
+  --ink-rgb:22 32 56;
+  --muted-rgb:81 96 120;
+  --brand-rgb:37 41 183;
+  --line-rgb:221 228 239;
+  --paper-rgb:255 255 255;
+  --surface-rgb:244 246 251;
+}
+
+.rml-blog-editor .rml-blog-body {
+  --body-rgb:22 32 56;
+  --ink-rgb:22 32 56;
+  --muted-rgb:81 96 120;
+  --brand-rgb:37 41 183;
+  min-width:0;
+}
+
+.rml-blog-live-article {
+  display:grid;
+  gap:14px;
+  padding:clamp(14px,3vw,24px);
+  border:1px solid var(--rml-line);
+  border-radius:10px;
+  color:rgb(var(--ink-rgb));
+  background:rgb(var(--paper-rgb));
+  font-family:var(--body-font);
+}
+
+.rml-blog-live :is(.rml-page-title,.rml-blog-card h4) {
+  color:rgb(var(--ink-rgb));
+  font-family:var(--heading-font);
+}
+
+.rml-blog-live .rml-page-title {
+  margin:0;
+}
+
+.rml-blog-live-card .rml-blog-card {
+  width:min(100%,31rem);
+  margin-top:8px;
+  padding:16px;
+  background:rgb(var(--paper-rgb));
+  font-family:var(--body-font);
+}
+
+.rml-blog-live-card .rml-blog-card h4 {
+  font-size:21px;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+
+.rml-blog-live-article .rml-blog-cover {
+  margin-bottom:0;
+}
+
+@media (pointer:coarse) {
+  .rml-admin .rml-blog-format-button,
+  .rml-admin .rml-blog-swatches button {
+    width:44px;
+    min-height:44px;
+  }
+}

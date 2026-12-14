@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { initialBookingQuestions, type BookingAnswer } from '../../lib/contact';
+import { seedTestAdmin, testAccount, testDatabase } from './database';
+
+test('consultation zones, questions and legacy data in a disposable schema', {timeout:60000}, async(t)=>{
+  process.env.SITE_ORIGIN='http://localhost:3000';
+  for(const key of ['SMTP_HOST','SMTP_USER','SMTP_PASSWORD','SMTP_FROM'])delete process.env[key];
+  const database=await testDatabase();
+  let server:import('node:http').Server|undefined;
+  t.after(async()=>{try{if(server)await new Promise<void>((resolve,reject)=>server!.close((error)=>error?reject(error):resolve()));}finally{await database.dispose();}});
+  const {loadMigrations,migrateDatabase}=await import('../../server/migrations');
+  const {rows,execute,jsonFromDb}=await import('../../server/db');
+  const migrations=await loadMigrations();
+  await migrateDatabase({migrations:migrations.filter((migration)=>migration.version===1)});
+  const legacyId=randomUUID();
+  await execute('INSERT INTO enquiries (id,name,email,website,service,goal) VALUES (?,?,?,?,?,?)',[legacyId,'Legacy Visitor','legacy@example.test','','Google Ads','Existing goal']);
+  await execute('INSERT INTO consultation_requests (enquiry_id,phone,channels,slot_at) VALUES (?,?,?,?)',[legacyId,'',JSON.stringify(['Google Ads']),'2025-01-01 04:00:00']);
+  await execute("UPDATE enquiries SET status='contacted' WHERE id=?",[legacyId]);
+  await execute('DELETE FROM schema_migrations');
+  const applied=await Promise.all([migrateDatabase(),migrateDatabase()]);
+  assert.deepEqual(applied.flat().sort((a,b)=>a-b),migrations.map((migration)=>migration.version).sort((a,b)=>a-b));
+  const [legacy]=await rows<{slot_at:Date;visitor_timezone:string;answers:null}>('SELECT slot_at,visitor_timezone,answers FROM consultation_requests WHERE enquiry_id=?',[legacyId]);
+  assert.equal(legacy.slot_at.toISOString(),'2025-01-01T04:00:00.000Z');
+  assert.equal(legacy.visitor_timezone,'Asia/Dhaka');
+  assert.equal(legacy.answers,null);
+  await seedTestAdmin();
+  const {createApp}=await import('../../server/app');
+  server=createApp().listen(0,'127.0.0.1');await once(server,'listening');
+  const address=server.address();assert.ok(address&&typeof address!=='string');
+  const base=`http://127.0.0.1:${address.port}`;
+  let cookie='';
+  const request=(path:string,method='GET',body?:unknown)=>fetch(base+path,{method,headers:{origin:process.env.SITE_ORIGIN!,...(cookie?{cookie}:{}),...(body!==undefined?{'content-type':'application/json'}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});
+  const login=await request('/api/admin/login','POST',testAccount);assert.equal(login.status,200);cookie=login.headers.get('set-cookie')!.split(';')[0];
+  const input=()=>({id:randomUUID(),name:'Overseas Visitor',email:'visitor@example.test',website:'',phone:'+12025550128',service:'Google Ads',channels:['Google Ads'],slot:null as string|null,visitorTimeZone:'America/Los_Angeles',answers:{'business-goal':['Leads'],'monthly-budget':'$1K–$5K','decision-maker':'Yes'}});
+
+  await t.test('server validates IANA zones and published required questions',async()=>{
+    for(const visitorTimeZone of ['Mars/City','+06:00'])assert.equal((await request('/api/consultations','POST',{...input(),visitorTimeZone})).status,400);
+    assert.equal((await request('/api/consultations','POST',{...input(),answers:{}})).status,400);
+    assert.equal((await request('/api/consultations','POST',{...input(),phone:'123'})).status,400);
+    assert.equal((await request('/api/consultations','POST',{...input(),answers:{'business-goal':'Valid',unknown:'Unexpected'}})).status,400);
+    assert.equal((await request('/api/consultations','POST',{...input(),answers:{'business-goal':'x'.repeat(1001)}})).status,400);
+  });
+
+  await t.test('UTC reservation and visitor zone persist while labels are snapshotted',async()=>{
+    const availability=await (await request('/api/consultations')).json();assert.equal(availability.timeZone,'Asia/Dhaka');assert.ok(availability.slots.length);
+    const value={...input(),slot:availability.slots[0]};
+    const response=await request('/api/consultations','POST',value);assert.equal(response.status,202);
+    const submitted=await response.json();
+    assert.equal(submitted.slot,value.slot);
+    assert.equal(submitted.visitorTimeZone,value.visitorTimeZone);
+    assert.match(submitted.confirmation.reference,/^[a-f0-9-]{36}$/);
+    const [saved]=await rows<{slot_at:Date;visitor_timezone:string;answers:BookingAnswer[]|string}>('SELECT slot_at,visitor_timezone,answers FROM consultation_requests WHERE enquiry_id=?',[value.id]);
+    assert.equal(saved.slot_at.toISOString(),value.slot);
+    assert.equal(saved.visitor_timezone,value.visitorTimeZone);
+    assert.deepEqual(jsonFromDb(saved.answers),[{id:'business-goal',label:initialBookingQuestions[0].label,value:'Leads'},{id:'monthly-budget',label:initialBookingQuestions[1].label,value:value.answers['monthly-budget']},{id:'decision-maker',label:initialBookingQuestions[2].label,value:'Yes'}]);
+    assert.ok(!(await (await request('/api/consultations')).json()).slots.includes(value.slot));
+    const retry=await request('/api/consultations','POST',{...value,slot:availability.slots[1],visitorTimeZone:'Europe/London',answers:{}});
+    assert.equal(retry.status,202);
+    const repeated=await retry.json();
+    assert.equal(repeated.slot,value.slot);
+    assert.equal(repeated.visitorTimeZone,value.visitorTimeZone);
+    assert.equal(repeated.confirmation.reference,submitted.confirmation.reference);
+    const draft=await (await request('/api/admin/content')).json();
+    draft.site.contactPage.questions[0].label='Updated consultation question';
+    assert.equal((await request('/api/admin/publish','POST',{version:draft.version,site:draft.site})).status,200);
+    const newer=input();assert.equal((await request('/api/consultations','POST',newer)).status,202);
+    const list=await (await request('/api/admin/enquiries')).json();
+    assert.equal(list.items.find((item:{id:string})=>item.id===value.id).answers[0].label,initialBookingQuestions[0].label);
+    assert.equal(list.items.find((item:{id:string})=>item.id===newer.id).answers[0].label,'Updated consultation question');
+    const old=list.items.find((item:{id:string})=>item.id===legacyId);assert.deepEqual(old.answers,[]);assert.equal(old.visitor_timezone,'Asia/Dhaka');assert.equal(old.status,'contacted');
+    const csv=await request('/api/admin/leads.csv');assert.equal(csv.status,200);const text=await csv.text();assert.match(text,/visitor_timezone,answers/);assert.match(text,/America\/Los_Angeles/);assert.match(text,/Updated consultation question: Leads/);
+  });
+
+  await t.test('CRM updates states, searches messages and exports the filtered records',async()=>{
+    const lead={...input(),name:'Search fixture',subject:'Fixture message for filtering'};
+    assert.equal((await request('/api/consultations','POST',lead)).status,202);
+    assert.equal((await request('/api/admin/enquiries/'+lead.id,'PATCH',{status:'pending'})).status,204);
+    const today=new Date().toISOString().slice(0,10);
+    const query='?q=message%20for%20filtering&status=pending&from='+today+'&to='+today;
+    const response=await request('/api/admin/enquiries'+query);
+    assert.equal(response.status,200);
+    const found=await response.json();
+    assert.equal(found.total,1);
+    assert.equal(found.items[0].id,lead.id);
+    assert.ok(found.counts.some((entry:{status:string;count:number})=>entry.status==='pending'&&Number(entry.count)===1));
+    const csv=await request('/api/admin/leads.csv'+query);
+    assert.match(await csv.text(),/Search fixture/);
+    const prior=await (await request('/api/admin/enquiries?to=2020-01-01')).json();
+    assert.equal(prior.total,0);
+  });
+});

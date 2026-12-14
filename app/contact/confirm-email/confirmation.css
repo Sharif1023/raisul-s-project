@@ -1,0 +1,59 @@
+.rml-email-confirmation {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 5vw, 64px);
+  background: radial-gradient(ellipse at 50% 5%, #dcecff, transparent 70%), #f5f8fc;
+  color: #111c33;
+  font-family: var(--body-font, system-ui, sans-serif);
+}
+.rml-email-confirmation-card {
+  width: min(100%, 530px);
+  padding: clamp(22px, 6vw, 48px);
+  border: 1px solid #d8e4f3;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 20px 60px -32px #2545785c;
+}
+.rml-email-confirmation-brand { display: inline-block; margin-bottom: 28px; }
+.rml-email-confirmation-brand img { width: 138px; height: 36px; object-fit: contain; object-position: left; }
+.rml-email-confirmation-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: #eaf2ff;
+  color: #1749af;
+}
+.rml-email-confirmation-icon[data-verified] { background: #e5f6ed; color: #16734a; }
+.rml-email-confirmation h1 {
+  margin: 0 0 12px;
+  font-family: var(--heading-font, system-ui, sans-serif);
+  font-size: clamp(26px, 6vw, 39px);
+  font-weight: 780;
+  line-height: 1.14;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.rml-email-confirmation p { color: #415069; line-height: 1.6; }
+.rml-email-confirmation p.rml-email-confirmation-error { margin-top: 12px; color: #a02932; }
+.rml-email-confirmation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; }
+.rml-email-confirmation-actions > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 720;
+}
+.rml-email-confirmation-actions button { padding-inline: 17px; border-radius: 10px; background: #194bb4; color: #fff; }
+.rml-email-confirmation-actions button:hover:not(:disabled) { background: #153c90; }
+.rml-email-confirmation-actions button:disabled { opacity: .65; cursor: wait; }
+.rml-email-confirmation-actions a { color: #1747a4; text-decoration: underline; text-underline-offset: .2em; }
+.rml-email-confirmation-card :is(a, button):focus-visible { outline: 2px solid #1647a3; outline-offset: 4px; }
+
+.rml-receipt-details { display:grid; gap:16px; margin:22px 0; padding:16px 18px; border-radius:12px; background:#f1f6ff; }
+.rml-receipt-details dt { display:flex; align-items:center; gap:7px; color:#415069; font-size:.85rem; font-weight:700; }
+.rml-receipt-details dd { margin:4px 0 0; color:#111c33; font-weight:650; overflow-wrap:anywhere; }
+.rml-receipt-details small { display:block; margin-top:3px; color:#415069; font-weight:500; }

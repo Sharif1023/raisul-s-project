@@ -1,0 +1,11 @@
+.rml-canvas-page [data-editor-area],.rml-canvas-page [data-editor-fields] { cursor: crosshair; }
+.rml-canvas-page [data-editor-fields]:hover:not(:has([data-editor-fields]:hover)) {
+  outline: 2px dashed #6557f5;
+  outline-offset: 2px;
+}
+.rml-canvas-page [data-editor-current] {
+  outline: 3px solid #6557f5;
+  outline-offset: -2px;
+}
+.rml-canvas-page [data-editor-area] { scroll-margin-top: 100px; }
+.rml-canvas-page [data-cap-carousel] { overflow-x: auto; scrollbar-width: thin; }
