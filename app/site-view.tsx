@@ -167,12 +167,15 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
   }
   if(tag==='nav'&&(classes.includes('desktop-nav')||props.id==='mobileMenu')) {
     const mobile=props.id==='mobileMenu';
-    const example=node.children.find((child):child is Node=>!Array.isArray(child)&&child.tag==='a');
+    const isWhyMeLink=(child:TextNode|Node)=>!Array.isArray(child)&&child.tag==='a'&&child.attrs.href==='#why-me';
+    const contactIndex=node.children.findIndex((child)=>!Array.isArray(child)&&child.attrs.href==='#contact');
+    const blogIndex=contactIndex<0?children.length:node.children.slice(0,contactIndex).filter((child)=>!isWhyMeLink(child)).length;
+    children=children.filter((_,index)=>!isWhyMeLink(node.children[index]));
+    const example=node.children.find((child):child is Node=>!Array.isArray(child)&&child.tag==='a'&&!isWhyMeLink(child));
     const linkClass=example?.attrs.class;
     const blogLink=<a key="blog-nav" href="/blog" className={mobile?'rml-mobile-blog-link':(linkClass??'').replace(/\bactive\b(?=\s|$)/,'')+(blogPage?' active':'')}
       aria-current={blogPage?'page':undefined}>{site.blog.navLabel}</a>;
-    const contactIndex=node.children.findIndex((child)=>!Array.isArray(child)&&child.attrs.href==='#contact');
-    children.splice(contactIndex>=0?contactIndex:children.length,0,blogLink);
+    children.splice(blogIndex,0,blogLink);
   }
   if (props.id === 'consultationForm') {
     if(site.consultation.online&&!preview&&!editing)children.push(
