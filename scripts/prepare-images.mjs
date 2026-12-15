@@ -13,7 +13,7 @@ async function convert(input,output,width,quality) {
   if (width) image.resize({width,withoutEnlargement:true});
   await image.webp({quality,alphaQuality:100}).toFile(output);
 }
-await Promise.all([320,480,960].map((width)=>convert(join(assets,'images','portrait.png'),join(optimized,'portrait-'+width+'.webp'),width,88)));
+await Promise.all([320,480,640,960].map((width)=>convert(join(assets,'images','portrait.png'),join(optimized,'portrait-'+width+'.webp'),width,88)));
 
 const portfolio={
   'featured-meta':'E-commerce Growth Strategy.jpg',

@@ -1,4 +1,5 @@
 import { PerspectiveCarousel } from './perspective-carousel';
+import NextImage from 'next/image';
 import { ChartNoAxesCombined, Crosshair, Gauge } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { Site } from '../../lib/site';
@@ -57,9 +58,12 @@ export function AboutView({site,preview=false,editing=false}:{site:Site;preview?
                 <span className="rml-about-portrait-ribbon" aria-hidden="true"/>
                 <span className="rml-about-portrait-frame" aria-hidden="true"/>
                 <div className="rml-about-portrait-photo">
-                  <img src={page.image} alt={page.imageAlt} width="960" height="960" decoding="async" fetchPriority="high"
-                    srcSet={defaultPortrait?'/assets/optimized/portrait-320.webp 320w, /assets/optimized/portrait-480.webp 480w, /assets/optimized/portrait-640.webp 640w, /assets/optimized/portrait-960.webp 960w':undefined}
-                    sizes={defaultPortrait?'(max-width: 820px) min(100vw - 54px, 420px), (max-width: 1240px) 40vw, 480px':undefined}/>
+                  {page.image.startsWith('/api/media/')?<NextImage src={page.image} alt={page.imageAlt} width={960} height={960}
+                    sizes="(max-width: 820px) min(100vw - 54px, 420px), (max-width: 1240px) 40vw, 480px"
+                    quality={85} decoding="async" fetchPriority="high" loading="eager"/>:
+                    <img src={page.image} alt={page.imageAlt} width="960" height="960" decoding="async" fetchPriority="high"
+                      srcSet={defaultPortrait?'/assets/optimized/portrait-320.webp 320w, /assets/optimized/portrait-480.webp 480w, /assets/optimized/portrait-640.webp 640w, /assets/optimized/portrait-960.webp 960w':undefined}
+                      sizes={defaultPortrait?'(max-width: 820px) min(100vw - 54px, 420px), (max-width: 1240px) 40vw, 480px':undefined}/>}
                 </div>
                 <span className="rml-about-portrait-sparkle" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="23" height="23" fill="none" focusable="false"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z" fill="currentColor"/><path d="m18 2 .8 2.2L21 5l-2.2.8L18 8l-.8-2.2L15 5l2.2-.8Z" fill="currentColor" opacity=".55"/></svg>

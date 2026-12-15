@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import NextImage from 'next/image';
 import { fields, type Site } from '../lib/site';
 import { offeringBookingHref,serviceOfferingDefaults,serviceSlugs,serviceSectionIds,type ServiceSlug } from '../lib/service-model';
 import { orderedPageSections } from '../lib/page-sections';
@@ -35,9 +36,11 @@ function Icon({index=0}:{index?:number}) {
 function HeroImage({path,alt}:{path:string;alt:string}) {
   const bundled=path.match(/^\/assets\/service\/(?:meta|google|analytics)(?:-case)?-(650|960)\.webp$/);
   const width=bundled?Number(bundled[1]):960;
+  const sizes='(max-width: 820px) min(600px, calc(100vw - 75px)), (max-width: 1240px) 43vw, 520px';
+  if(path.startsWith('/api/media/')) return <NextImage src={path} alt={alt} width={width} height={400} sizes={sizes}
+    quality={85} fetchPriority="high" decoding="async" loading="eager"/>;
   return <img src={path} srcSet={bundled?path.replace(/-(650|960)\.webp$/,'-480.webp')+' 480w, '+path+' '+width+'w':undefined}
-    sizes={bundled?'(max-width: 820px) min(600px, calc(100vw - 75px)), (max-width: 1240px) 43vw, 520px':undefined}
-    width={width} height={400} alt={alt} fetchPriority="high" decoding="async" loading="eager"/>;
+    sizes={bundled?sizes:undefined} width={width} height={400} alt={alt} fetchPriority="high" decoding="async" loading="eager"/>;
 }
 type Card={title:string;body:string};
 function Cards({items,kind='',editGroup}:{items:Card[];kind?:string;editGroup?:string}) {

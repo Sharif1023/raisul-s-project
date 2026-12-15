@@ -25,7 +25,7 @@
     ['.rml-admin-main', '.rml-top h1, .rml-overview-panel, .rml-overview-highlight, .rml-metric-grid > div'],
   ];
   const excluded = [
-    '.rml-hero-heading', '.rml-blog-sr-only', '.sr-only', 'nav', 'dialog',
+    '#home .hero-visual', '.rml-hero-heading', '.rml-blog-sr-only', '.sr-only', 'nav', 'dialog',
     '[aria-hidden="true"]', '[role="alert"]', '[role="status"]',
   ].join(', ');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');

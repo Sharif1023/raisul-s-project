@@ -39,14 +39,13 @@
       '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
     );
 
-    document.querySelectorAll('img').forEach((img) => {
-      listen(img, 'error', () => {
-        if (img.classList.contains('image-missing')) return;
-        img.classList.add('image-missing');
-        img.alt = `${img.alt || 'Project image'} (image file not found)`;
-        console.warn('Image could not be loaded:', img.currentSrc || img.src);
-      });
-    });
+    listen(document, 'error', (event) => {
+      const img = event.target;
+      if (!(img instanceof HTMLImageElement) || img.classList.contains('image-missing')) return;
+      img.classList.add('image-missing');
+      img.alt = `${img.alt || 'Project image'} (image file not found)`;
+      console.warn('Image could not be loaded:', img.currentSrc || img.src);
+    }, true);
 
     // Batch scroll-linked styles into one update per animation frame.
     let scrollFrame = null;

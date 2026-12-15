@@ -1,5 +1,8 @@
 import '../../service.css';
 import '../../contact/contact.css';
+import '../../hero-heading.css';
+import '../../home-refresh.css';
+import '../../reviews.css';
 import { cookies } from 'next/headers';
 import { draftSite, siteOrigin } from '../../../lib/server-api';
 import { VisualCanvas } from './visual-canvas';

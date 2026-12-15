@@ -26,24 +26,24 @@ function fallbackLineUnits(value: string) {
 }
 
 function fitHeading(heading: HTMLHeadingElement | null) {
-  if (!heading || heading.clientWidth <= 2) return;
+  if (!heading) return;
+  const availableWidth = heading.clientWidth;
+  if (availableWidth <= 2) return;
   const preferredSize = Number.parseFloat(getComputedStyle(heading).fontSize);
   if (!(preferredSize > 0)) return;
   const lines = [...heading.querySelectorAll<HTMLElement>('.rml-hero-heading-line')];
-  let size = preferredSize;
-  heading.style.setProperty('--rml-hero-fit-size', `${size}px`);
-  for (let attempt = 0; attempt < 3; attempt++) {
-    // Layout widths stay accurate inside the editor's scaled preview, unlike transformed rects.
-    const next = fitHeroFontSize(heading.clientWidth, size, lines.map((line) => line.scrollWidth));
-    if (next === size) break;
-    size = next;
-    heading.style.setProperty('--rml-hero-fit-size', `${size}px`);
-  }
+
+  // Measure once at the preferred size, then apply the proportional fit in one write.
+  heading.style.setProperty('--rml-hero-fit-size', `${preferredSize}px`);
+  const measuredWidths = lines.map((line) => line.scrollWidth);
+  const fittedSize = fitHeroFontSize(availableWidth, preferredSize, measuredWidths);
+  if (fittedSize !== preferredSize) heading.style.setProperty('--rml-hero-fit-size', `${fittedSize}px`);
 }
 
 export function HeroHeading({ lines, className = '', fieldIds, editing = false }: HeroHeadingProps) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => { fitHeading(heading.current); });
+  const lineKey = lines.join('\u0000');
+  useLayoutEffect(() => { fitHeading(heading.current); }, [lineKey]);
   useLayoutEffect(() => {
     const element = heading.current;
     if (!element) return;

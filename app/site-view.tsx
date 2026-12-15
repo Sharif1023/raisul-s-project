@@ -1,6 +1,7 @@
 import { AnimatedMenuBar } from '../components/ui/animated-menu-bar';
 import { AnimatedFeatureCard, type AnimatedFeatureCardProps } from '../components/ui/animated-feature-card';
 import { createElement, ViewTransition, type ReactNode } from 'react';
+import NextImage, { type ImageProps } from 'next/image';
 import { PublicBack, PublicPageRuntime } from './public-navigation';
 import design from '../generated/design.json';
 import { enquiryOnlineLabel, enquirySubmitField, fields, fonts, palettesFor, type Site } from '../lib/site';
@@ -68,6 +69,7 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
     const source=props.src;
     if(source==='/assets/images/logo.png')props.src='/assets/optimized/logo-394.webp';
     const group=fields[node.fields.src]?.group;
+    if (group==='branding') delete props.fetchPriority;
     const optimized=portfolioImages[source];
     if (group==='work' || group==='previous-work') props.loading='lazy';
     if (optimized) {
@@ -120,6 +122,18 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
     const lines=heroFieldIds.map((id)=>(site.fields[id]??fields[id].value).trim()) as [string,string,string];
     return <HeroHeading key={key} className={String(props.className||'')} lines={lines} fieldIds={[...heroFieldIds]} editing={!!editing}/>;
   }
+  if (node.tag==='img' && typeof props.src==='string' && props.src.startsWith('/api/media/')) {
+    const group=fields[node.fields.src]?.group;
+    if (group==='home' || group==='work' || group==='previous-work') {
+      const imageProps={...props};
+      delete imageProps.key;
+      const hero=group==='home';
+      return <NextImage {...(imageProps as unknown as ImageProps)} key={key}
+        width={Number(props.width)||960} height={Number(props.height)||600}
+        sizes={hero?'(max-width: 767px) min(355px, 90vw), (max-width: 1100px) 47vw, 510px':'(max-width: 600px) 88vw, (max-width: 960px) 45vw, 400px'}
+        quality={85} fetchPriority={hero?'high':undefined} loading={hero?'eager':'lazy'} decoding="async"/>;
+    }
+  }
   const tag = node.tag==='h4' && (contactPage||aboutPage||blogPage) ? 'h2' : node.tag==='h4' && service ? 'h3' : tags[node.tag] ?? node.tag;
   if (voidTags.has(tag)) return createElement(tag, props);
   if (tag === 'textarea') return createElement(tag, { ...props, defaultValue: node.children.filter((part): part is TextNode => Array.isArray(part)).map((part) => part[0]).join('') });
@@ -162,9 +176,11 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
       <div className="rml-why-panel">
         {children}
         {advantageImage&&<div className="rml-why-portrait" data-editor-area={editing?'home:why-me':undefined} data-editor-fields={editing?imageFields:undefined}>
-          <img src={defaultAdvantagePortrait?'/assets/optimized/portrait-960.webp':advantageImage}
-            srcSet={defaultAdvantagePortrait?'/assets/optimized/portrait-320.webp 320w, /assets/optimized/portrait-480.webp 480w, /assets/optimized/portrait-640.webp 640w, /assets/optimized/portrait-960.webp 960w':undefined}
-            sizes="(max-width: 860px) 86vw, 420px" alt={advantageAlt} width="960" height="960" loading="lazy" decoding="async"/>
+          {advantageImage.startsWith('/api/media/')?<NextImage src={advantageImage} alt={advantageAlt} width={960} height={960}
+            sizes="(max-width: 860px) 86vw, 420px" quality={85} loading="lazy" decoding="async"/>:
+            <img src={defaultAdvantagePortrait?'/assets/optimized/portrait-960.webp':advantageImage}
+              srcSet={defaultAdvantagePortrait?'/assets/optimized/portrait-320.webp 320w, /assets/optimized/portrait-480.webp 480w, /assets/optimized/portrait-640.webp 640w, /assets/optimized/portrait-960.webp 960w':undefined}
+              sizes="(max-width: 860px) 86vw, 420px" alt={advantageAlt} width="960" height="960" loading="lazy" decoding="async"/>}
         </div>}
         {whatsapp.visible&&whatsappHref&&<div className="rml-why-contact">
           <WhatsAppContactLink settings={{...whatsapp,bookingTitle:whatsapp.title}} href={whatsappHref} editing={!!editing}/>

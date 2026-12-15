@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { publicSite, siteOrigin } from '../lib/server-api';
 import { palettesFor } from '../lib/site';
 import { SiteView } from './site-view';
+import './hero-heading.css';
+import './home-refresh.css';
+import './reviews.css';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {

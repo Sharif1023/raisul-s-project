@@ -4,7 +4,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   outputFileTracingIncludes: {'/api/**/*':['./server/data/*.mmdb'] },
-  images: { minimumCacheTTL: 86400, localPatterns: [{pathname:'/api/media/*',search:''},{pathname:'/assets/**',search:''}] },
+  images: { minimumCacheTTL: 86400, qualities:[75,85], localPatterns: [{pathname:'/api/media/*',search:''},{pathname:'/assets/**',search:''}] },
   async redirects() {
     return [
       {source:'/admin/security-center',destination:'/admin#account/2fa',permanent:false},
