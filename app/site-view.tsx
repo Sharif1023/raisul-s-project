@@ -152,17 +152,19 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
   if(classes.includes('hero-grid')&&heroStats)children.push(heroStats);
   if(node.section==='why-me') {
     const read=(id:string)=>site.fields[id]??fields[id].value;
-    const portrait=read('n3.1.3.1.2.0.src');
+    const advantageImage=read('home.why-me.image');
+    const advantageAlt=read('home.why-me.alt');
+    const defaultAdvantagePortrait=advantageImage==='/assets/images/portrait.png';
     const whatsapp=site.contactPage.whatsapp;
     const whatsappHref=read('shared.whatsapp');
-    const imageFields='n3.1.3.1.2.0.src n3.1.3.1.2.0.alt';
+    const imageFields='home.why-me.image home.why-me.alt';
     return <section {...props} key={key}>
       <div className="rml-why-panel">
         {children}
-        {portrait&&<div className="rml-why-portrait" data-editor-area={editing?'home:home':undefined} data-editor-fields={editing?imageFields:undefined}>
-          <img src={portrait==='/assets/images/portrait.png'?'/assets/optimized/portrait-960.webp':portrait}
-            srcSet={portrait==='/assets/images/portrait.png'?'/assets/optimized/portrait-320.webp 320w, /assets/optimized/portrait-480.webp 480w, /assets/optimized/portrait-640.webp 640w, /assets/optimized/portrait-960.webp 960w':undefined}
-            sizes="(max-width: 860px) 86vw, 420px" alt={read('n3.1.3.1.2.0.alt')} width="960" height="960" loading="lazy" decoding="async"/>
+        {advantageImage&&<div className="rml-why-portrait" data-editor-area={editing?'home:why-me':undefined} data-editor-fields={editing?imageFields:undefined}>
+          <img src={defaultAdvantagePortrait?'/assets/optimized/portrait-960.webp':advantageImage}
+            srcSet={defaultAdvantagePortrait?'/assets/optimized/portrait-320.webp 320w, /assets/optimized/portrait-480.webp 480w, /assets/optimized/portrait-640.webp 640w, /assets/optimized/portrait-960.webp 960w':undefined}
+            sizes="(max-width: 860px) 86vw, 420px" alt={advantageAlt} width="960" height="960" loading="lazy" decoding="async"/>
         </div>}
         {whatsapp.visible&&whatsappHref&&<div className="rml-why-contact">
           <WhatsAppContactLink settings={{...whatsapp,bookingTitle:whatsapp.title}} href={whatsappHref} editing={!!editing}/>

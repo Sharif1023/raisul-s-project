@@ -7,7 +7,7 @@ import { FooterEditor } from './footer-editor';
 import { ReviewsEditor } from './reviews-editor';
 
 type Props = { site:Site; change:(site:Site)=>void };
-export const shortGroups: Record<string,string> = { branding:'Brand assets and floating controls', header:'Header and navigation', footer:'Footer', home:'Hero', expertise:'Statistics', services:'Skills', 'my-services':'My Services', about:'About', work:'Featured work carousel', 'previous-work':'Explore My Previous Work', 'why-me':'Why Work With Me', reviews:'Client reviews', contact:'Consultation and form' };
+export const shortGroups: Record<string,string> = { branding:'Brand assets and floating controls', header:'Header and navigation', footer:'Footer', home:'Hero', expertise:'Statistics', services:'Skills', 'my-services':'My Services', about:'About', work:'Featured work carousel', 'previous-work':'Explore My Previous Work', 'why-me':'The Advantage', reviews:'Client reviews', contact:'Consultation and form' };
 const homeFields=Object.entries(fields).filter(([id,field])=>field.group!=='footer'&&visibleContentField(id));
 const groups=[...new Set(homeFields.map(([,field])=>field.group))];
 export type HomeEditorTab='fields'|'sections'|'blocks'|'reviews'|'footer';

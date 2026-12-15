@@ -15,7 +15,19 @@ import rawSections from '../generated/sections.json';
 import rawPalettes from '../generated/palettes.json';
 
 type Field = { group: string; kind: 'text' | 'link' | 'image'; value: string; label: string };
-export const fields: Record<string, Field> = rawFields as Record<string, Field>;
+const additionalFields: Record<string, Field> = {
+  'home.why-me.image': {
+    group: 'why-me', kind: 'image',
+    value: '/assets/images/portrait.png',
+    label: 'The Advantage section image',
+  },
+  'home.why-me.alt': {
+    group: 'why-me', kind: 'text',
+    value: 'Raisul, Performance Marketing and Growth Strategist',
+    label: 'The Advantage image description',
+  },
+};
+export const fields: Record<string, Field> = { ...(rawFields as Record<string, Field>), ...additionalFields };
 export const enquirySubmitField=Object.keys(fields).find((key)=>fields[key].group==='contact'&&fields[key].value==='Open Email Draft');
 export const enquiryOnlineLabel='Send enquiry';
 const contactEmailLinks=Object.keys(fields).filter((key)=>
