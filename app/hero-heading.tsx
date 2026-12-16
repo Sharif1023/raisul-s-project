@@ -77,37 +77,13 @@ export function HeroHeading({ lines, className = '', fieldIds, editing = false }
     };
   }, []);
 
-
-  const headingLines = lines.map((line) => {
-    if (editing || line.trim() !== 'Return on Investment') return line;
-
-    return (
-      <span className="rml-roi-typewriter">
-        {[...line].map((character, index) => {
-          const visibleCharacter = character === ' ' ? '\u00a0' : character;
-
-          return (
-            <span
-              key={index}
-              className="rml-roi-char"
-              style={{ '--rml-roi-char-index': index } as CSSProperties}
-            >
-              <span className="rml-roi-char-base">{visibleCharacter}</span>
-              <span className="rml-roi-char-fill" aria-hidden="true">{visibleCharacter}</span>
-            </span>
-          );
-        })}
-      </span>
-    );
-  });
-
   const style = {
     '--rml-hero-fallback-units': Math.max(1, ...lines.map(fallbackLineUnits)),
   } as CSSProperties;
   const classes = editing ? className : className.split(/\s+/).filter((name) => name !== 'reveal').join(' ');
   return <h1 ref={heading} className={`rml-hero-heading ${classes}`} style={style} aria-label={editing ? undefined : lines.join(' ')}
     data-editor-fields={editing ? fieldIds?.filter(Boolean).join(' ') : undefined}>
-    {headingLines.map((line, index) => <span key={index}
+    {lines.map((line, index) => <span key={index}
       className={'rml-hero-heading-line' + (index === 1 ? ' brand-text text-brand' : index === 2 ? ' ink-text text-ink' : '')}
       data-editor-fields={editing ? fieldIds?.[index] : undefined}>{line}{index < 2 ? ' ' : ''}</span>)}
   </h1>;
