@@ -7,6 +7,7 @@ import { contactPageSchema, upgradeContactPage, type ContactPage, contactSection
 import { aboutPageSchema, aboutSectionIds, initialAboutAi, initialAboutPage } from './about';
 import { reviewsSchema, initialReviews } from './reviews';
 import { blogSchema, initialBlog, withBlogDefaults } from './blog';
+import { caseStudiesPageSchema, initialCaseStudiesPage, withCaseStudiesDefaults } from './case-studies';
 import { orderedPageSections } from './page-sections';
 
 export { safeLink } from './urls';
@@ -101,6 +102,7 @@ export const siteSchema = z.object({
   }),
   contactPage: contactPageSchema.default(initialContactPage),
   aboutPage: aboutPageSchema.default(initialAboutPage),
+  caseStudiesPage: caseStudiesPageSchema.default(() => structuredClone(initialCaseStudiesPage)),
   reviews: reviewsSchema.default(()=>structuredClone(initialReviews)),
   blog: blogSchema.default(()=>structuredClone(initialBlog)),
   tracking: trackingSchema,
@@ -155,6 +157,7 @@ export const initialSite: Site = {
   consultation: { online: true, success: 'Your enquiry has been received. Thank you for getting in touch.' },
   contactPage: initialContactPage,
   aboutPage: initialAboutPage,
+  caseStudiesPage: structuredClone(initialCaseStudiesPage),
   reviews: structuredClone(initialReviews),
   blog: structuredClone(initialBlog),
   tracking: { pageViews:true, analytics: false, ga4: '', gtm: '', pixel: '', channelMode: 'direct', consentVersion: 1, retentionDays: 90 },
@@ -170,6 +173,7 @@ export function withSiteDefaults(site: Site): Site {
   const contactPage=upgradeContactPage(site.contactPage) as ContactPage|undefined;
   return {
     ...site,servicePages,aboutPage:{...aboutPage,ai:aboutPage.ai??structuredClone(initialAboutAi),sectionOrder:orderedPageSections(aboutSectionIds,aboutPage.sectionOrder)},
+    caseStudiesPage:withCaseStudiesDefaults(site.caseStudiesPage),
     tracking:{...site.tracking,pageViews:site.tracking.pageViews??true},
     blog:withBlogDefaults(site.blog),
     layout:withReviewsLayout(site.layout),reviews:site.reviews??structuredClone(initialReviews),

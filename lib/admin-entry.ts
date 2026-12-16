@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { caseStudiesKey } from './case-studies';
 import { serviceSlugs } from './service-model';
 
 export const defaultAdminEntry = 'admin';
 export const adminSessionCookieName = (secure:boolean) => secure?'__Host-rml_session':'rml_session';
 export const reservedEntryPaths = new Set<string>([
-  'api', 'assets', 'about', 'blog', 'contact', 'favicon', 'preview', 'robots', 'services', 'sitemap', 'facebook-ads', ...serviceSlugs,
+  'api', 'assets', 'about', 'blog', caseStudiesKey, 'contact', 'favicon', 'preview', 'robots', 'services', 'sitemap', 'facebook-ads', ...serviceSlugs,
 ]);
 export const adminEntrySchema = z.string().trim().toLowerCase().transform((entry)=>entry.replace(/^\//,''))
   .pipe(z.string().regex(/^[a-z0-9][a-z0-9-]{1,58}[a-z0-9]$/, 'Use 3–60 letters, numbers or hyphens. Start and end with a letter or number.'))

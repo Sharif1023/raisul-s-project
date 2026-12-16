@@ -38,15 +38,16 @@
   [data-rml-public] { --mobile-nav-space:calc(80px + env(safe-area-inset-bottom)); padding-bottom:var(--mobile-nav-space); }
   .rml-mobile-nav {
     position:fixed; z-index:60; left:50%; bottom:calc(9px + env(safe-area-inset-bottom)); translate:-50% 0;
-    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); width:min(calc(100% - 20px),470px);
+    display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); width:min(calc(100% - 20px),470px);
     padding:4px; border:1px solid rgb(var(--line-rgb)); border-radius:23px;
     background:rgb(var(--surface-rgb)); box-shadow:0 10px 32px rgb(var(--shadow-rgb)/.23);
   }
   .rml-mobile-nav a {
-    position:relative; display:grid; place-content:center; justify-items:center; gap:3px; min-height:50px;
+    position:relative; display:grid; grid-template-columns:minmax(0,1fr); place-content:center; justify-items:center; gap:3px; min-height:50px;
     border-radius:18px; color:rgb(var(--ink-rgb)); font-size:clamp(9px,2.8vw,12px); font-weight:700;
     text-decoration:none; line-height:1.15;
   }
+  .rml-mobile-nav a > span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rml-mobile-nav a[aria-current] { color:rgb(var(--brand-rgb)); background:rgb(var(--brand-rgb)/.11); }
   .rml-mobile-nav a:focus-visible { outline:2px solid rgb(var(--brand-rgb)); outline-offset:-3px; }
   [data-rml-public] #whatsappButton,[data-rml-public] #backToTop { bottom:var(--mobile-nav-space); }

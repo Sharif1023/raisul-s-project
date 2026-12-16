@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { enquiryOnlineLabel, enquirySubmitField, fields, fonts, palettes, paletteTokens, sections, themeChoices, type Site } from '../../lib/site';
+import { caseStudiesHomeDestination } from '../../lib/case-studies';
 import { visibleContentField } from '../../lib/site-content-fields';
 import { ImageInput } from './image-input';
 import { FooterEditor } from './footer-editor';
@@ -15,8 +16,10 @@ export type HomeEditorTab='fields'|'sections'|'blocks'|'reviews'|'footer';
 export function HomeField({site,change,fieldId}:Props&{fieldId:string}) {
   const spec=fields[fieldId];
   const isSubmit=fieldId===enquirySubmitField;
-  const fallback=isSubmit&&site.consultation.online?enquiryOnlineLabel:spec.value;
-  const value=site.fields[fieldId]??fallback;
+  const caseLink=spec.kind==='link'?caseStudiesHomeDestination(site.caseStudiesPage,spec.group,spec.value):undefined;
+  const fallback=caseLink?.href??(isSubmit&&site.consultation.online?enquiryOnlineLabel:spec.value);
+  const stored=site.fields[fieldId];
+  const value=caseLink&&stored===spec.value?fallback:stored??fallback;
   function edit(next:string) {
     const overrides={...site.fields};
     if (next===fallback) delete overrides[fieldId];

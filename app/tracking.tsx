@@ -101,7 +101,7 @@ export function PublicRuntime({tracking,successMessage,pageContext='home'}: {tra
       const context = pageContext==='home' ? element.closest('section[id]')?.id || 'home' : pageContext;
       if (href.startsWith('https://wa.me/')||element.hasAttribute('data-whatsapp')) emit('whatsapp_click',context);
       else if (href === '#contact' || href === '/#contact' || href==='/contact' || href.startsWith('mailto:')) emit('contact_click',context);
-      else if (element.closest('[data-pw-accordion], [data-cap-carousel], [data-service-example]')) emit('portfolio_view',context);
+      else if (element.closest('[data-pw-accordion], [data-cap-carousel], [data-service-example], [data-case-study], [data-case-studies-link]')) emit('portfolio_view',context);
     }
     let inFlight = false;
     let savedSignature = '';

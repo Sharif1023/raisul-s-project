@@ -4,7 +4,8 @@ import { createElement, ViewTransition, type ReactNode } from 'react';
 import NextImage, { type ImageProps } from 'next/image';
 import { PublicBack, PublicPageRuntime } from './public-navigation';
 import design from '../generated/design.json';
-import { enquiryOnlineLabel, enquirySubmitField, fields, fonts, palettesFor, type Site } from '../lib/site';
+import { caseStudiesHomeDestination, caseStudiesKey, caseStudiesPath } from '../lib/case-studies';
+import { enquiryOnlineLabel, enquirySubmitField, fields, fonts, palettesFor, safeLink, type Site } from '../lib/site';
 import { visibleContentField } from '../lib/site-content-fields';
 import { PublicRuntime } from './tracking';
 import { isServiceSlug, serviceSlugs, type ServiceSlug } from '../lib/service-model';
@@ -46,10 +47,10 @@ function Block({ block, editing }: { block: Site['blocks'][number]; editing?:boo
     {block.link && block.linkLabel && <a href={block.link}>{block.linkLabel}</a>}
   </section>;
 }
-type RenderOptions = { preview: boolean; service?: ServiceSlug; contactPage?:boolean; aboutPage?:boolean; blogPage?:boolean; editing?:boolean; heroStats?:ReactNode; featureCardIndex?:number };
+type RenderOptions = { preview: boolean; service?: ServiceSlug; contactPage?:boolean; aboutPage?:boolean; blogPage?:boolean; caseStudiesPage?:boolean; editing?:boolean; heroStats?:ReactNode; featureCardIndex?:number };
 function renderNode(node: Node, site: Site, key: string, options:RenderOptions): ReactNode {
-  const {preview,service,contactPage,aboutPage,blogPage,editing,heroStats}=options;
-  const detailPage=service||contactPage||aboutPage||blogPage;
+  const {preview,service,contactPage,aboutPage,blogPage,caseStudiesPage,editing,heroStats}=options;
+  const detailPage=service||contactPage||aboutPage||blogPage||caseStudiesPage;
   const classes=node.attrs.class?.split(' ')??[];
   if (classes.some((name)=>['theme-picker','floating-note','vertical-caption','portrait-blob','portrait-ring'].includes(name))) return null;
   const props: Record<string,unknown> = { key };
@@ -79,19 +80,36 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
       props.sizes=optimized.startsWith('featured-')?'(max-width: 600px) 66vw, (max-width: 960px) 45vw, 400px':'(max-width: 600px) 88vw, (max-width: 960px) 45vw, 400px';
     }
   }
-  const isServicesNavigation = node.tag==='a' && node.attrs.href==='#services' && fields[node.fields.href]?.group==='header';
-  const isContactNavigation = node.tag==='a' && node.attrs.href==='#contact' && ['header','footer'].includes(fields[node.fields.href]?.group);
-  const isAboutNavigation = node.tag==='a' && node.attrs.href==='#about' && ['header','footer'].includes(fields[node.fields.href]?.group);
+  const linkGroup = node.tag==='a' ? fields[node.fields.href]?.group : undefined;
+  const isSiteNavigation = linkGroup==='header'||linkGroup==='footer';
+  const isServicesNavigation = linkGroup==='header' && node.attrs.href==='#services';
+  const isContactNavigation = isSiteNavigation && node.attrs.href==='#contact';
+  const isAboutNavigation = isSiteNavigation && node.attrs.href==='#about';
+  const isCaseStudiesNavigation = isSiteNavigation && node.attrs.href==='#work';
   if (isContactNavigation && props.href==='#contact') props.href='/contact';
   if (isAboutNavigation && props.href==='#about') props.href='/about';
+  const caseLink=linkGroup&&props.href===node.attrs.href?caseStudiesHomeDestination(site.caseStudiesPage,linkGroup,node.attrs.href):undefined;
+  if (caseLink) {
+    props.href=caseLink.href;
+    if (classes.some((name)=>name==='cap-card-media'||name==='pw-card-media')&&props['aria-label']===node.attrs['aria-label']) {
+      props['aria-label']=caseLink.study?`Read the ${caseLink.study.category||caseLink.study.title} case study`:'View case studies';
+    }
+  }
+  if (typeof props.href==='string'&&(props.href===caseStudiesPath||props.href.startsWith(caseStudiesPath+'#'))) {
+    delete props.target;
+    delete props.rel;
+    if (linkGroup==='home') props['data-case-studies-link']='';
+  }
   if (typeof props.href==='string' && isServiceSlug(props.href.slice(1)) && props.href.startsWith('/')) {
     delete props.target;
     delete props.rel;
     props['data-service-link']='';
   }
   if (detailPage && typeof props.href==='string' && props.href.startsWith('#') && props.href!=='#') props.href='/'+props.href;
+  const currentCaseStudies = caseStudiesPage&&isCaseStudiesNavigation&&props.href===caseStudiesPath;
+  if (currentCaseStudies&&linkGroup==='header') props['aria-current']='page';
   if (detailPage && typeof props.className==='string' && props.className.split(' ').includes('nav-link')) {
-    const active=(service&&isServicesNavigation)||(contactPage&&isContactNavigation)||(aboutPage&&isAboutNavigation);
+    const active=(service&&isServicesNavigation)||(contactPage&&isContactNavigation)||(aboutPage&&isAboutNavigation)||currentCaseStudies;
     props.className=props.className.split(' ').filter((part)=>part!=='active').join(' ')+(active?' active':'');
     if ((contactPage&&isContactNavigation)||(aboutPage&&isAboutNavigation)) props['aria-current']='page';
   }
@@ -134,7 +152,7 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
         quality={85} fetchPriority={hero?'high':undefined} loading={hero?'eager':'lazy'} decoding="async"/>;
     }
   }
-  const tag = node.tag==='h4' && (contactPage||aboutPage||blogPage) ? 'h2' : node.tag==='h4' && service ? 'h3' : tags[node.tag] ?? node.tag;
+  const tag = node.tag==='h4' && (contactPage||aboutPage||blogPage||caseStudiesPage) ? 'h2' : node.tag==='h4' && service ? 'h3' : tags[node.tag] ?? node.tag;
   if (voidTags.has(tag)) return createElement(tag, props);
   if (tag === 'textarea') return createElement(tag, { ...props, defaultValue: node.children.filter((part): part is TextNode => Array.isArray(part)).map((part) => part[0]).join('') });
   let featureCardCursor = 0;
@@ -218,6 +236,17 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
       {site.aboutPage.homeLinkLabel}<span className="rml-action-arrow"><PageArrow/></span>
     </a>);
   }
+  const {homeLinkLabel,homeLinkHref}=site.caseStudiesPage;
+  if (classes.includes('section-heading')&&homeLinkLabel&&homeLinkHref&&safeLink(homeLinkHref)) {
+    const actionIndex=node.children.findIndex((child)=>!Array.isArray(child)&&child.tag==='a'&&fields[child.fields.href]?.group==='work');
+    if (actionIndex>=0) children[actionIndex]=<div key="case-studies-actions" className="rml-home-work-actions">
+      {children[actionIndex]}
+      <a href={homeLinkHref} className="rml-page-button rml-page-button-primary" data-case-studies-link=""
+        data-editor-area={editing?caseStudiesKey+':links':undefined} data-editor-fields={editing?'homeLinkLabel homeLinkHref':undefined}>
+        {homeLinkLabel}<span className="rml-action-arrow"><PageArrow/></span>
+      </a>
+    </div>;
+  }
   if (tag === 'main') {
     const ordered = new Map<string,ReactNode>();
     const remaining: ReactNode[] = [];
@@ -258,10 +287,11 @@ function renderNode(node: Node, site: Site, key: string, options:RenderOptions):
   return <ServiceMenu key={key} label={children} className={String(props.className||'')} fieldKeys={props['data-editor-fields'] as string|undefined}
     labels={labels} current={service}/>;
 }
-export function SiteView({site, preview=false, service, contactPage, aboutPage, blogPage, blogSlug, routeVariant, children, editing=false}: {
-  site:Site;preview?:boolean;service?:ServiceSlug;contactPage?:boolean;aboutPage?:boolean;blogPage?:boolean;blogSlug?:string;routeVariant?:string;children?:ReactNode;editing?:boolean;
+export function SiteView({site, preview=false, service, contactPage, aboutPage, blogPage, blogSlug, caseStudiesPage, routeVariant, children, editing=false}: {
+  site:Site;preview?:boolean;service?:ServiceSlug;contactPage?:boolean;aboutPage?:boolean;blogPage?:boolean;blogSlug?:string;caseStudiesPage?:boolean;routeVariant?:string;children?:ReactNode;editing?:boolean;
 }) {
-  const detailPage=service||contactPage||aboutPage||blogPage;
+  const detailPage=service||contactPage||aboutPage||blogPage||caseStudiesPage;
+  const backFallback=blogSlug?'/blog':service?'/#services':caseStudiesPage&&site.layout.some(({id,enabled})=>id==='work'&&enabled)?'/#work':'/';
   const appearance = site.appearance;
   const palettes = palettesFor(appearance);
   const palette = palettes[appearance.theme];
@@ -287,18 +317,19 @@ export function SiteView({site, preview=false, service, contactPage, aboutPage, 
     {contactPage&&<a className="srv-skip" href="#contact-main">Skip to content</a>}
     {aboutPage&&<a className="srv-skip" href="#about-main">Skip to content</a>}
     {blogPage&&<a className="srv-skip" href="#blog-main">Skip to content</a>}
+    {caseStudiesPage&&<a className="srv-skip" href="#case-studies-main">Skip to content</a>}
     {preview && !editing && <div className="platform-preview">Draft preview · Changes are visible after publishing.</div>}
-    {!editing&&!preview&&detailPage&&<PublicBack fallback={blogSlug?'/blog':service?'/#services':'/'}/>}
+    {!editing&&!preview&&detailPage&&<PublicBack fallback={backFallback}/>}
     {tree.map((node,index) => {
       const content=node.tag==='main'&&children?<div key={index}>{children}</div>:
-        renderNode(node,site,String(index),{preview,service,contactPage,aboutPage,blogPage,editing});
+        renderNode(node,site,String(index),{preview,service,contactPage,aboutPage,blogPage,caseStudiesPage,editing});
       return node.tag==='main'&&!editing&&!preview?<ViewTransition key={index} name="rml-public-content"
         default={{'rml-navigation':'rml-navigation',default:'none'}}>{content}</ViewTransition>:content;
     })}
-    {!editing&&!preview&&<AnimatedMenuBar/>}
+    {!editing&&!preview&&<AnimatedMenuBar caseStudiesLabel={site.caseStudiesPage.mobileNavLabel}/>}
     </div>
-    {!editing&&<PublicPageRuntime detail={!!detailPage} routeKey={[service,contactPage,aboutPage,blogPage,blogSlug,routeVariant].join(':')}/>}
+    {!editing&&<PublicPageRuntime detail={!!detailPage} routeKey={[service,contactPage,aboutPage,blogPage,blogSlug,caseStudiesPage,routeVariant].join(':')}/>}
     {!preview && !editing && <PublicRuntime tracking={site.tracking} successMessage={site.consultation.success}
-      pageContext={blogPage?(blogSlug?'blog/'+blogSlug:'blog'):contactPage?'contact':aboutPage?'about':service} />}
+      pageContext={blogPage?(blogSlug?'blog/'+blogSlug:'blog'):contactPage?'contact':aboutPage?'about':caseStudiesPage?caseStudiesKey:service} />}
   </>;
 }

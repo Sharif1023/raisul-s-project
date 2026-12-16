@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { withSiteDefaults, type Site, type User } from '../../lib/site';
 import { can, draftPermissions, editPermissions, type Permission } from '../../lib/permissions';
+import { isServiceSlug } from '../../lib/service-model';
 import { api,date } from './api';
 import { AppearanceEditor, SeoEditor, TrackingEditor } from './editor';
 import { Account, Analytics, Audit, History, MediaLibrary, PageVisitReport, TeamManager } from './operations';
@@ -200,7 +201,7 @@ export default function Dashboard({checkSession}:{checkSession:boolean}) {
   const detailPage=tab==='content'&&currentContent.page!=='home';
   const livePath=detailPage?'/'+currentContent.page:'/';
   const previewPath=detailPage
-    ? currentContent.page==='contact'||currentContent.page==='about'||currentContent.page==='blog'?'/preview?page='+currentContent.page:'/preview?service='+currentContent.page
+    ? (isServiceSlug(currentContent.page)?'/preview?service=':'/preview?page=')+currentContent.page
     : '/preview';
   const publisher=can(user,'publish');
   const canEdit=can(user,...editPermissions);

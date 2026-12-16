@@ -1,18 +1,20 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Site } from '../../../lib/site';
-import type { ServiceSlug } from '../../../lib/service-model';
+import { caseStudiesKey } from '../../../lib/case-studies';
 import { SiteView } from '../../site-view';
 import { ServiceView } from '../../service-view';
 import { ContactView } from '../../contact/contact-view';
 import { AboutView } from '../../about/about-view';
 import { BlogView } from '../../blog/blog-view';
+import { CaseStudiesView } from '../../case-studies/case-studies-view';
+import type { ContentPage } from '../content-selection';
 import './visual-canvas.css';
 
 export type CanvasSelection = { area: string; keys: string[] };
 export type CanvasState = {
   type:'rml:render';
-  page:'home' | 'about' | 'blog' | 'contact' | ServiceSlug;
+  page:ContentPage;
   site: Site;
   selection: CanvasSelection;
   jump: number;
@@ -77,7 +79,8 @@ export function VisualCanvas({initialSite,base}:{initialSite:Site;base:string}) 
     previous.current={page:state.page,jump:state.jump};
   },[state]);
   return <div className="rml-canvas-page">
-    {state.page==='home'?<SiteView site={state.site} preview editing/>:state.page==='blog'?<BlogView site={state.site} preview editing/>:state.page==='about'?<AboutView site={state.site} preview editing/>:state.page==='contact'?
+    {state.page==='home'?<SiteView site={state.site} preview editing/>:state.page===caseStudiesKey?<CaseStudiesView site={state.site} preview editing/>:
+      state.page==='blog'?<BlogView site={state.site} preview editing/>:state.page==='about'?<AboutView site={state.site} preview editing/>:state.page==='contact'?
       <ContactView site={state.site} preview editing/>:<ServiceView key={state.page} site={state.site} slug={state.page} base={base} preview editing/>}
   </div>;
 }

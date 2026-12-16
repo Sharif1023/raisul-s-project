@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { can } from '../../lib/permissions';
+import { caseStudiesKey } from '../../lib/case-studies';
 import { isServiceSlug,offeringBookingHref,serviceOfferingDefaults,serviceProjectLimit,type ServicePage,type ServiceSlug } from '../../lib/service-model';
 import { fields, type Site, type User } from '../../lib/site';
 import { visibleContentField } from '../../lib/site-content-fields';
@@ -13,6 +14,7 @@ import { AboutEditor, aboutEditorSections, type AboutEditorSection } from './abo
 import { FooterEditor } from './footer-editor';
 import { ReviewsEditor } from './reviews-editor';
 import { BlogEditor, blogEditorSections, type BlogEditorSection } from './blog-editor';
+import { CaseStudiesEditor, caseStudiesEditorSections, type CaseStudiesEditorSection } from './case-studies-editor';
 
 const serviceSections = {
   hero:'Hero',overview:'Overview',benefits:'Business benefits',deliverables:'Deliverables',
@@ -115,7 +117,8 @@ export function VisualEditor({site,change,user,disabled,page,openFields}:EditorP
   const inspector=useRef<HTMLElement>(null);
 
   useEffect(()=>{
-    setSelection({area:canEdit?(page==='home'?'home:home':page==='about'?'about:hero':page==='contact'?'contact:page':page==='blog'?'blog:listing':'service:hero'):canAppear?'appearance':'',keys:[]});
+    setSelection({area:canEdit?(page==='home'?'home:home':page==='about'?'about:hero':page==='contact'?'contact:page':page==='blog'?'blog:listing':
+      page===caseStudiesKey?caseStudiesKey+':hero':'service:hero'):canAppear?'appearance':'',keys:[]});
   },[page,canEdit,canAppear]);
   useEffect(()=>{
     if (matchMedia('(max-width: 600px)').matches) setViewport('mobile');
@@ -153,9 +156,10 @@ export function VisualEditor({site,change,user,disabled,page,openFields}:EditorP
     });
     else if (page==='about') options.push(...Object.entries(aboutEditorSections).map(([key,label]):[string,string]=>['about:'+key,label]));
     else if (page==='blog') options.push(...Object.entries(blogEditorSections).map(([key,label]):[string,string]=>['blog:'+key,label]));
+    else if (page===caseStudiesKey) options.push(...Object.entries(caseStudiesEditorSections).map(([key,label]):[string,string]=>[caseStudiesKey+':'+key,label]));
     else if (isServiceSlug(page)) options.push(...Object.entries(serviceSections).map(([key,label]):[string,string]=>['service:'+key,label]));
     options.push(['contact:whatsapp','WhatsApp card']);
-    if (page==='home') options.push(['contact:home-link','Contact link on Home']);
+    if (page==='home') options.push(['contact:home-link','Contact link on Home'],[caseStudiesKey+':links','Case Studies links on Home']);
     if (page==='contact') options.push(['contact:page','Contact page details']);
     options.push(['contact:socials','Social profiles']);
     if (page==='contact') options.push(['contact:booking','Consultation booking form']);
@@ -209,11 +213,13 @@ export function VisualEditor({site,change,user,disabled,page,openFields}:EditorP
         {page==='about'&&activeArea?.startsWith('about:')&&areaId&&<AboutEditor site={site} change={change} section={areaId as AboutEditorSection} canEditContent={canEdit} canEditSeo={false}/>}
         {page==='blog'&&activeArea?.startsWith('blog:')&&areaId&&<BlogEditor site={site} change={change} section={areaId as BlogEditorSection}
           selected={selection.keys} disabled={disabled} canEditContent={canEdit} canEditSeo={false}/>}
+        {activeArea?.startsWith(caseStudiesKey+':')&&areaId&&<CaseStudiesEditor site={site} change={change} section={areaId as CaseStudiesEditorSection}
+          selected={selection.keys} canEditContent={canEdit} canEditSeo={false}/>}
         {activeArea?.startsWith('contact:')&&areaId&&<ContactEditor site={site} change={change} section={areaId as ContactEditorSection}/>}
         {activeArea==='appearance'&&<AppearanceEditor site={site} change={change}/>}
         {!activeArea&&<p className="rml-muted">You can preview and publish the saved draft.</p>}
         {canEdit&&<button type="button" onClick={()=>openFields(activeArea==='service:examples'?'work':page==='home'&&home==='footer'?'footer':page==='home'&&home==='reviews'?'reviews':undefined)}>
-          {activeArea==='service:examples'?'Manage related projects':page==='home'&&home==='footer'?'Manage footer settings':page==='home'&&home==='reviews'?'Manage client reviews':page==='home'?'Manage section order and custom sections':page==='about'?'Manage About page and SEO':page==='contact'?'Manage contact and booking settings':page==='blog'?'Manage Blog articles and SEO':'Manage service sections and page settings'}
+          {activeArea==='service:examples'?'Manage related projects':page==='home'&&home==='footer'?'Manage footer settings':page==='home'&&home==='reviews'?'Manage client reviews':page==='home'?'Manage section order and custom sections':page==='about'?'Manage About page and SEO':page==='contact'?'Manage contact and booking settings':page==='blog'?'Manage Blog articles and SEO':page===caseStudiesKey?'Manage Case Studies and SEO':'Manage service sections and page settings'}
         </button>}
       </aside>
     </div>

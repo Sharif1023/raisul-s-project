@@ -126,7 +126,7 @@ test('database-backed API regressions in a disposable schema', { timeout: 90000 
     assert.equal((await request('/api/admin/publish', 'POST', { version: draft.version }, editor)).status, 403);
   });
 
-  await t.test('About, reviews, footer and social content respect permissions and draft publication', async () => {
+  await t.test('About, Case Studies, reviews, footer and social content respect permissions and draft publication', async () => {
     const cookies: Record<string,string>={};
     for (const permission of ['content','seo']) {
       const email=permission+'-only@example.test';
@@ -137,6 +137,12 @@ test('database-backed API regressions in a disposable schema', { timeout: 90000 
     const site=structuredClone(draft.site);
     site.aboutPage.title='Published About regression';
     site.aboutPage.homeLinkLabel='Read my full story';
+    site.caseStudiesPage.title='Case Studies draft regression';
+    site.caseStudiesPage.studies[0].visible=false;
+    site.caseStudiesPage.studies[1].images=[
+      {id:'case-second-image',image:'/assets/service/google-case-480.webp',alt:'Campaign detail',caption:'Second image',fullImage:'',viewLabel:''},
+      ...site.caseStudiesPage.studies[1].images,
+    ];
     site.reviews.title='Client feedback regression';
     site.reviews.items[0]={...site.reviews.items[0],quote:'Real feedback supplied for a disposable test.',name:'Test client',sample:false,rating:4};
     site.fields['n4.0.0.0.1.t0']='Shared footer updated';
@@ -146,18 +152,25 @@ test('database-backed API regressions in a disposable schema', { timeout: 90000 
     assert.equal(saved.status,200); draft=await saved.json();
     assert.equal((await (await request('/api/site')).json()).site.aboutPage.title,previous.aboutPage.title);
     assert.equal((await (await request('/api/site')).json()).site.reviews.title,previous.reviews.title);
+    assert.deepEqual((await (await request('/api/site')).json()).site.caseStudiesPage,previous.caseStudiesPage);
     const metadata=structuredClone(draft.site); metadata.aboutPage.seo.title='About metadata regression';
     assert.equal((await request('/api/admin/content','PUT',{version:draft.version,site:metadata},cookies.content)).status,403);
+    const caseMetadata=structuredClone(draft.site); caseMetadata.caseStudiesPage.seo.index=false;
+    assert.equal((await request('/api/admin/content','PUT',{version:draft.version,site:caseMetadata},cookies.content)).status,403);
     const forbidden=structuredClone(draft.site); forbidden.aboutPage.storyBody='Unauthorized body';
     assert.equal((await request('/api/admin/content','PUT',{version:draft.version,site:forbidden},cookies.seo)).status,403);
     const forbiddenReview=structuredClone(draft.site); forbiddenReview.reviews.title='Unauthorized review edit';
     assert.equal((await request('/api/admin/content','PUT',{version:draft.version,site:forbiddenReview},cookies.seo)).status,403);
+    const forbiddenCase=structuredClone(draft.site); forbiddenCase.caseStudiesPage.studies[1].images.reverse();
+    assert.equal((await request('/api/admin/content','PUT',{version:draft.version,site:forbiddenCase},cookies.seo)).status,403);
+    metadata.caseStudiesPage.seo.index=false;
     const savedSeo=await request('/api/admin/content','PUT',{version:draft.version,site:metadata},cookies.seo);
     assert.equal(savedSeo.status,200); draft=await savedSeo.json();
     assert.equal((await request('/api/admin/publish','POST',{version:draft.version},admin)).status,200);
     const published=(await (await request('/api/site')).json()).site;
     assert.equal(published.aboutPage.title,site.aboutPage.title);
     assert.equal(published.aboutPage.seo.title,metadata.aboutPage.seo.title);
+    assert.deepEqual(published.caseStudiesPage,metadata.caseStudiesPage);
     assert.deepEqual(published.reviews,site.reviews);
     assert.equal(published.fields['n4.0.0.0.1.t0'],'Shared footer updated');
     assert.equal(published.contactPage.socials.facebook,'https://facebook.com/regression');

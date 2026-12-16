@@ -207,3 +207,11 @@
 }
 
 /* End animated My Services feature cards */
+
+.rml-home-work-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 16px;
+}
+.rml-home-work-actions > .text-link { margin-block:0; }

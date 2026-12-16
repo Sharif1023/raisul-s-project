@@ -7,6 +7,7 @@ import type { Permission } from '../lib/permissions';
 import { ContentWorkspace, contentSelection } from '../app/admin/content-workspace';
 import { AboutEditor } from '../app/admin/about-editor';
 import { BlogEditor } from '../app/admin/blog-editor';
+import { CaseStudiesEditor } from '../app/admin/case-studies-editor';
 import { ContactEditor } from '../app/admin/contact-editor';
 import { FooterEditor } from '../app/admin/footer-editor';
 import { WebsiteEditor } from '../app/admin/editor';
@@ -47,6 +48,32 @@ test('About editor renders only the controls the member can change',()=>{
   assert.ok(contentOnly.includes('Experience highlights'));
   assert.ok(!contentOnly.includes('Meta description'));
   assert.equal(render(false,false),'');
+});
+
+test('Case Studies has page fields, visual controls and scoped SEO access',()=>{
+  const change=()=>{};
+  assert.deepEqual(contentSelection(member(['seo']),'case-studies','visual'),{page:'case-studies',mode:'fields'});
+  assert.deepEqual(contentSelection(member(['content']),'case-studies','visual'),{page:'case-studies',mode:'visual'});
+  const workspace=(permissions:Permission[])=>{
+    const user=member(permissions);
+    return renderToStaticMarkup(createElement(ContentWorkspace,{site:initialSite,change,user,disabled:false,
+      selection:contentSelection(user,'case-studies','fields'),onSelect:()=>{}}));
+  };
+  assert.match(workspace(['content']),/<option value="case-studies" selected="">Case Studies<\/option>/);
+  assert.match(workspace(['content']),/Section order and visibility/);
+  assert.doesNotMatch(workspace(['content']),/Meta description/);
+  assert.match(workspace(['seo']),/Case Studies page SEO/);
+  assert.doesNotMatch(workspace(['seo']),/Case Studies introduction|Add case study/);
+  const cases=renderToStaticMarkup(createElement(CaseStudiesEditor,{site:initialSite,change,section:'cases',canEditContent:true,canEditSeo:false}));
+  assert.match(cases,/Add case study/);
+  assert.match(cases,/Add metric/);
+  assert.match(cases,/Add image/);
+  assert.match(cases,/Image 1 URL/);
+  assert.match(cases,/Full-size image URL/);
+  const visual=renderToStaticMarkup(createElement(VisualEditor,{site:initialSite,change,user:member(['content']),disabled:false,
+    page:'case-studies',openFields:()=>{}}));
+  assert.match(visual,/case-studies:cases/);
+  assert.match(visual,/case-studies:links/);
 });
 
 test('Home field list and visual inspector omit retired controls and keep the live hero fields',()=>{

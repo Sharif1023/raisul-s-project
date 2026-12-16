@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { caseStudiesKey } from '../../lib/case-studies';
 import { can } from '../../lib/permissions';
 import { isServiceSlug, serviceNames } from '../../lib/service-model';
 import type { Site, User } from '../../lib/site';
@@ -11,6 +12,7 @@ import { ServiceEditor } from './services';
 import { VisualEditor } from './visual-editor';
 import { AboutEditor } from './about-editor';
 import { BlogEditor } from './blog-editor';
+import { CaseStudiesEditor } from './case-studies-editor';
 import { ReviewsEditor } from './reviews-editor';
 import { allowedModes, contentSelection, modeLabels, pages, type ContentPage, type ContentSelection } from './content-selection';
 export { contentSelection };
@@ -37,7 +39,7 @@ export function ContentWorkspace({site,change,user,disabled,selection,onSelect,o
         onSelect(contentSelection(user,event.target.value,mode));
       }}>
         {pages.filter((option)=>allowedModes(user,option).length).map((option)=><option key={option} value={option}>
-          {option==='home'?'Home':option==='about'?'About':option==='blog'?'Blog':option==='contact'?'Contact':serviceNames[option]}
+          {option==='home'?'Home':option==='about'?'About':option==='blog'?'Blog':option==='contact'?'Contact':option===caseStudiesKey?'Case Studies':serviceNames[option]}
         </option>)}
       </select></label>
       <div className="rml-tabs rml-content-modes" aria-label="Editing mode">
@@ -57,6 +59,7 @@ export function ContentWorkspace({site,change,user,disabled,selection,onSelect,o
     {mode==='fields'&&page==='contact'&&<ContactEditor site={site} change={change}/>}
     {mode==='fields'&&page==='about'&&<AboutEditor site={site} change={change} canEditContent={canEditContent} canEditSeo={canEditSeo}/>}
     {mode==='fields'&&page==='blog'&&<BlogEditor site={site} change={change} disabled={disabled} canEditContent={canEditContent} canEditSeo={canEditSeo}/>}
+    {mode==='fields'&&page===caseStudiesKey&&<CaseStudiesEditor site={site} change={change} canEditContent={canEditContent} canEditSeo={canEditSeo}/>}
     {mode==='fields'&&isServiceSlug(page)&&<ServiceEditor key={page} site={site} change={change} slug={page}
       initialTab={workPage===page?'work':'hero'} canEditContent={canEditContent} canEditSeo={canEditSeo}/>}
   </div>;

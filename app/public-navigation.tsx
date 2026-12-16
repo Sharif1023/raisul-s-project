@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
 import { ArrowLeft } from 'lucide-react';
+import { caseStudiesPath } from '../lib/case-studies';
 import { isServiceSlug } from '../lib/service-model';
 
 const historyKey='rmlPreviousPage';
@@ -18,7 +19,7 @@ type RuntimeWindow=Window & {
 };
 
 function publicPath(path:string){
-  return path==='/'||path==='/about'||path==='/contact'||path==='/blog'||/^\/blog\/[a-z\d-]+$/.test(path)||isServiceSlug(path.slice(1));
+  return path==='/'||path==='/about'||path==='/contact'||path===caseStudiesPath||path==='/blog'||/^\/blog\/[a-z\d-]+$/.test(path)||isServiceSlug(path.slice(1));
 }
 function urlWithinSite(raw:string|undefined){
   if(!raw)return;

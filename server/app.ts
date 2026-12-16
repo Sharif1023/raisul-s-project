@@ -7,6 +7,7 @@ import { z, ZodError } from 'zod';
 import { eventSchema, leadSchema, leadStates, roles, siteSchema, withSiteDefaults, type Site, type User } from '../lib/site';
 import { blogContent, blogSeo, publishedBlogPosts } from '../lib/blog';
 import { serviceSlugs } from '../lib/service-model';
+import { caseStudiesKey } from '../lib/case-studies';
 import { can, draftPermissions, editPermissions, effectivePermissions, permissionLabels, permissions, type Permission } from '../lib/permissions';
 import { editableImage, originUrl } from '../lib/urls';
 import { adminEntrySchema, resolveAdminEntry } from '../lib/admin-entry';
@@ -81,13 +82,18 @@ function assertContentAccess(site: Site, stored: State['draft'], user: User) {
   const serviceValues = (value: Site, seo: boolean) => Object.values(value.servicePages)
     .map(({ seo: metadata, ...content }) => seo ? metadata : content);
   const aboutContent = ({seo:_seo,...content}:Site['aboutPage']) => content;
-  for (const [permission, before, after] of [
-    ['content', [current.fields, current.layout, current.blocks, current.reviews, current.contactPage, aboutContent(current.aboutPage), serviceValues(current, false), blogContent(current.blog)], [site.fields, site.layout, site.blocks, site.reviews, site.contactPage, aboutContent(site.aboutPage), serviceValues(site, false), blogContent(site.blog)]],
-    ['appearance', current.appearance, site.appearance],
-    ['seo', [current.seo, current.consultation, current.aboutPage.seo, serviceValues(current, true), blogSeo(current.blog)], [site.seo, site.consultation, site.aboutPage.seo, serviceValues(site, true), blogSeo(site.blog)]],
-    ['tracking', current.tracking, site.tracking],
-  ] as const) {
-    if (!can(user, permission) && !isDeepStrictEqual(before, after)) {
+  const caseStudiesContent = ({seo:_seo,...content}:Site['caseStudiesPage']) => content;
+  const settingsByPermission = (value: Site) => ({
+    content: [value.fields, value.layout, value.blocks, value.reviews, value.contactPage, aboutContent(value.aboutPage),
+      caseStudiesContent(value.caseStudiesPage), serviceValues(value, false), blogContent(value.blog)],
+    appearance: value.appearance,
+    seo: [value.seo, value.consultation, value.aboutPage.seo, value.caseStudiesPage.seo, serviceValues(value, true), blogSeo(value.blog)],
+    tracking: value.tracking,
+  });
+  const before = settingsByPermission(current);
+  const after = settingsByPermission(site);
+  for (const permission of editPermissions) {
+    if (!can(user, permission) && !isDeepStrictEqual(before[permission], after[permission])) {
       throw new HttpError(403, `Your account needs permission to ${permissionLabels[permission].toLowerCase()}.`);
     }
   }
@@ -110,7 +116,7 @@ function enquiryFilters({status,q,from,to}:z.infer<typeof enquiryFilterSchema>) 
   return { where:where.length?'WHERE '+where.join(' AND '):'',params };
 }
 function publicPageKeys(site:Site) {
-  return ['home','about',...serviceSlugs,'contact','blog',...publishedBlogPosts(site.blog).map((post)=>'blog/'+post.slug)];
+  return ['home','about',...serviceSlugs,caseStudiesKey,'contact','blog',...publishedBlogPosts(site.blog).map((post)=>'blog/'+post.slug)];
 }
 
 export function csvCell(value: unknown) {
