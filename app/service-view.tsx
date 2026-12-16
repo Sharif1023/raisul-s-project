@@ -91,7 +91,8 @@ export function ServiceView({site,slug,base,preview=false,editing=false}:{site:S
   const lead=titleLeads[slug];
   const hasLead=page.title.toLowerCase().startsWith(lead.toLowerCase())&&page.title.length>lead.length;
   return <SiteView site={site} service={slug} preview={preview} editing={editing}>
-    <main id="service-main" className="rml-service" tabIndex={-1} data-service-page={slug} data-start-without-hero={ordered.find((item)=>item.enabled)?.id!=='hero'||undefined} data-page-animate={editing?undefined:''}>
+    <main id="service-main" className="rml-service" tabIndex={-1} data-service-page={slug} data-service-mode={site.appearance.mode}
+      data-start-without-hero={ordered.find((item)=>item.enabled)?.id!=='hero'||undefined} data-page-animate={editing?undefined:''}>
       {schema.map((item,index)=><script key={index} type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJson(item)}}/>)}
       <PageSections ids={serviceSectionIds} value={page.sectionOrder} title={page.title} titleId="srv-title" heroId="hero" afterSection={{hero:jumpNav}}>
       <section data-page-section="hero" className="srv-hero rml-page-surface" id="service-overview" aria-labelledby="srv-title" data-editor-area={area('hero')}>

@@ -119,23 +119,49 @@
   border-radius:var(--card-radius,20px);
   background:rgb(var(--surface-rgb));
 }
-#service-offerings { background:#111b24; color:#f3f8fb; }
-#service-offerings .srv-tools li { color:#d4e2ea; border-color:#405564; }
+#service-offerings {
+  background:var(--offering-section-bg,rgb(var(--canvas-rgb)));
+  color:var(--offering-ink,rgb(var(--ink-rgb)));
+}
+:where(html[data-mode="dark"],html:not([data-mode]) .rml-service[data-service-mode="dark"]) #service-offerings {
+  --offering-section-bg:#111b24;
+  --offering-ink:#f3f8fb;
+  --offering-tools-ink:#d4e2ea;
+  --offering-tools-border:#405564;
+  --offering-surface:#1c2d39;
+  --offering-card-border:#3c515f;
+  --offering-hover-border:#6f91a6;
+  --offering-slate:#23333f;
+  --offering-brand:#263946;
+  --offering-growth:#263640;
+  --offering-amber:#303b44;
+  --offering-image-middle:#0004;
+  --offering-image-end:#000;
+  --offering-copy:#d9e6ef;
+  --offering-badge-bg:#1a2a35a6;
+  --offering-badge-border:#476271;
+  --offering-link:#bee0f2;
+}
+#service-offerings .srv-tools li {
+  color:var(--offering-tools-ink,rgb(var(--body-strong-rgb)));
+  border-color:var(--offering-tools-border,rgb(var(--line-rgb)));
+}
 .srv-offering-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2.1vw,28px); }
 .srv-offering-cards article { min-width:0; }
 .rml-gradient-card {
-  --gradient-accent:#23333f;
-  min-height:clamp(220px,23vw,290px); padding:clamp(20px,2.45vw,34px); border:1px solid #3c515f;
-  border-radius:13px; color:#f3f8fb;
-  background:linear-gradient(125deg,#1c2d39 25%,var(--gradient-accent));
+  --gradient-accent:var(--offering-slate,rgb(var(--paper-rgb)));
+  min-height:clamp(220px,23vw,290px); padding:clamp(20px,2.45vw,34px);
+  border:1px solid var(--offering-card-border,rgb(var(--line-rgb)));
+  border-radius:13px;
+  background:linear-gradient(125deg,var(--offering-surface,rgb(var(--surface-rgb))) 25%,var(--gradient-accent));
 }
-.rml-gradient-card:is(:hover,:focus-within) { border-color:#6f91a6; }
-.rml-gradient-card-brand { --gradient-accent:#263946; }
-.rml-gradient-card-growth { --gradient-accent:#263640; }
-.rml-gradient-card-amber { --gradient-accent:#303b44; }
+.rml-gradient-card:is(:hover,:focus-within) { border-color:var(--offering-hover-border,rgb(var(--hover-border-rgb))); }
+.rml-gradient-card-brand { --gradient-accent:var(--offering-brand,rgb(var(--tint-rgb))); }
+.rml-gradient-card-growth { --gradient-accent:var(--offering-growth,rgb(var(--growth-soft-rgb))); }
+.rml-gradient-card-amber { --gradient-accent:var(--offering-amber,rgb(var(--growth-tint-rgb))); }
 .rml-offering-image {
   position:absolute; inset:0 0 0 auto; width:67%; pointer-events:none; opacity:.63;
-  mask-image:linear-gradient(132deg,transparent 28%,#0004 58%,#000 100%);
+  mask-image:linear-gradient(132deg,transparent 28%,var(--offering-image-middle,#0002) 58%,var(--offering-image-end,#0005) 100%);
 }
 .rml-offering-image img { object-fit:cover; object-position:right bottom; }
 [data-offering-hidden] { opacity:.56; }
@@ -147,14 +173,21 @@
 }
 .rml-gradient-card-copy { width:min(100%,36ch); }
 .rml-gradient-card-copy h3 { margin-bottom:7px; max-width:25ch; font-size:clamp(18px,1.9vw,24px); }
-.rml-gradient-card-copy p { color:#d9e6ef; line-height:1.55; font-size:clamp(.875rem,1.4vw,1rem); }
+.rml-gradient-card-copy p {
+  color:var(--offering-copy,rgb(var(--body-strong-rgb)));
+  line-height:1.55; font-size:clamp(.875rem,1.4vw,1rem);
+}
 .rml-gradient-card-badge {
   display:inline-flex; align-items:center; gap:6px; max-width:100%; margin-bottom:11px; padding:3px 8px;
-  border:1px solid #476271; border-radius:999px; background:#1a2a35a6;
+  border:1px solid var(--offering-badge-border,rgb(var(--line-rgb))); border-radius:999px;
+  background:var(--offering-badge-bg,rgb(var(--surface-raised-rgb)/.9));
   font-size:.72rem; font-weight:750;
 }
 .rml-gradient-card-badge span { flex:none; width:7px; height:7px; border-radius:50%; }
-.rml-gradient-card-cta { min-height:44px; margin-top:10px; color:#bee0f2; font-size:.875rem; font-weight:800; }
+.rml-gradient-card-cta {
+  min-height:44px; margin-top:10px; color:var(--offering-link,rgb(var(--brand-rgb)));
+  font-size:.875rem; font-weight:800;
+}
 .rml-gradient-card-cta svg { flex:none; }
 .rml-gradient-card-cta:focus-visible { outline:2px solid currentColor; outline-offset:3px; border-radius:4px; }
 @media (max-width:620px) {
